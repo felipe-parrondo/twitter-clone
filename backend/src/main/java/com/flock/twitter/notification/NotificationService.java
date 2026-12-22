@@ -26,6 +26,19 @@ class NotificationService {
         return notifications.countUnread(recipientId);
     }
 
+    /** Tells nobody about their own actions. */
+    @Transactional
+    void add(long recipientId, long actorId, Notification.Type type, Long tweetId) {
+        if (recipientId != actorId) {
+            notifications.insertIfAbsent(recipientId, actorId, type.name(), tweetId);
+        }
+    }
+
+    @Transactional
+    void remove(long recipientId, long actorId, Notification.Type type, Long tweetId) {
+        notifications.delete(recipientId, actorId, type.name(), tweetId);
+    }
+
     @Transactional
     void markRead(long recipientId, long newestSeenId) {
         notifications.markRead(recipientId, newestSeenId);

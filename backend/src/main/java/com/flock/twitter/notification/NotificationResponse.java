@@ -4,17 +4,17 @@ import com.flock.twitter.common.Cursor;
 
 import java.time.Instant;
 
-/** {@code tweetContent} is the liked tweet, or null for a follow. */
+/** The tweet is the one that was liked, or the reply itself. A follow has none. */
 record NotificationResponse(long id, Notification.Type type, Instant createdAt, boolean read,
-                            Actor actor, String tweetContent) {
+                            Actor actor, Long tweetId, String tweetContent) {
 
     record Actor(String username, String displayName) {
     }
 
     /** The shape {@link NotificationRepository}'s query selects. */
     public NotificationResponse(long id, Notification.Type type, Instant createdAt, boolean read,
-                                String username, String displayName, String tweetContent) {
-        this(id, type, createdAt, read, new Actor(username, displayName), tweetContent);
+                                String username, String displayName, Long tweetId, String tweetContent) {
+        this(id, type, createdAt, read, new Actor(username, displayName), tweetId, tweetContent);
     }
 
     Cursor position() {

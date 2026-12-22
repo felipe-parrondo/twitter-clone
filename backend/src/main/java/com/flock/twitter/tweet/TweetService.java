@@ -5,6 +5,7 @@ import com.flock.twitter.common.CursorPage;
 import com.flock.twitter.common.NotFoundException;
 import com.flock.twitter.user.UserRepository;
 import com.flock.twitter.user.UserService;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,19 +18,25 @@ class TweetService {
     private final TweetRepository tweets;
     private final UserRepository users;
     private final UserService userService;
+    private final ApplicationEventPublisher events;
 
-    TweetService(TweetRepository tweets, UserRepository users, UserService userService) {
+    TweetService(TweetRepository tweets, UserRepository users, UserService userService,
+                 ApplicationEventPublisher events) {
         this.tweets = tweets;
         this.users = users;
         this.userService = userService;
+        this.events = events;
     }
 
     @Transactional
     TweetResponse create(long authorId, CreateTweetRequest request) {
         Tweet parent = request.replyToId() == null ? null
                 : tweets.findAndLock(request.replyToId()).orElseThrow(TweetService::missingTweet);
-        return TweetResponse.ofNew(tweets.save(
-                new Tweet(users.getReferenceById(authorId), request.content(), parent)));
+        Tweet tweet = tweets.save(new Tweet(users.getReferenceById(authorId), request.content(), parent));
+        if (parent != null) {
+            events.publishEvent(new TweetReplied(tweet.getId(), authorId, parent.getAuthor().getId()));
+        }
+        return TweetResponse.ofNew(tweet);
     }
 
     @Transactional(readOnly = true)

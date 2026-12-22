@@ -61,6 +61,9 @@ public interface TweetRepository extends JpaRepository<Tweet, Long> {
     @Query(SELECT_RESPONSE + "where t.id in :ids order by t.id")
     List<TweetResponse> findInOrder(List<Long> ids, long viewerId);
 
+    @Query("select t.author.id from Tweet t where t.id = :id")
+    Optional<Long> findAuthorId(long id);
+
     /** Stops the tweet from being deleted until the transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_READ)
     @Query("select t from Tweet t where t.id = :id")

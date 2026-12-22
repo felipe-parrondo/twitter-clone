@@ -45,8 +45,22 @@ class NotificationApiTest extends ApiTest {
     }
 
     @Test
-    void ignoresPeopleLikingTheirOwnTweets() {
+    void tellsPeopleAboutRepliesAndPointsToTheReply() {
+        reply(ada, "Is it, though?");
+
+        long replyId = jdbc.queryForObject("select max(id) from tweets", Long.class);
+        assertThat(getAs(grace, "/api/notifications")).bodyJson().isLenientlyEqualTo("""
+                {"items": [{"type": "REPLY", "tweetId": %d, "tweetContent": "Is it, though?",
+                            "actor": {"username": "ada"}}]}""".formatted(replyId));
+
+        sendAs(ada, DELETE, "/api/tweets/" + replyId, "");
+        assertThat(types(grace)).as("after the reply was deleted").isEmpty();
+    }
+
+    @Test
+    void ignoresWhatPeopleDoToTheirOwnTweets() {
         like(grace, PUT);
+        reply(grace, "I mean it");
 
         assertThat(unread(grace)).isZero();
     }
@@ -130,6 +144,11 @@ class NotificationApiTest extends ApiTest {
 
     private void like(User user, HttpMethod method) {
         assertThat(sendAs(user, method, "/api/tweets/" + tweet + "/like", "")).hasStatus(204);
+    }
+
+    private void reply(User user, String content) {
+        assertThat(sendAs(user, POST, "/api/tweets", """
+                {"content": "%s", "replyToId": %d}""".formatted(content, tweet))).hasStatus(201);
     }
 
     private int unread(User user) {

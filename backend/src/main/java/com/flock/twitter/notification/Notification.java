@@ -17,7 +17,7 @@ import java.time.Instant;
 @Table(name = "notifications")
 class Notification {
 
-    enum Type { FOLLOW, LIKE }
+    enum Type { FOLLOW, LIKE, REPLY }
 
     @Id
     private Long id;
@@ -30,7 +30,7 @@ class Notification {
     @Enumerated(EnumType.STRING)
     private Type type;
 
-    /** The liked tweet. Null for a follow. */
+    /** The liked tweet, or the reply itself. Null for a follow. */
     @ManyToOne(fetch = FetchType.LAZY)
     private Tweet tweet;
 

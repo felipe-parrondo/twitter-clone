@@ -22,23 +22,22 @@ class LikeService {
 
     @Transactional
     void like(long userId, long tweetId) {
-        requireTweet(tweetId);
+        long authorId = authorOf(tweetId);
         if (likes.insertIfAbsent(tweetId, userId) == 1) {
-            events.publishEvent(new TweetLiked(tweetId, userId));
+            events.publishEvent(new TweetLiked(tweetId, authorId, userId));
         }
     }
 
     @Transactional
     void unlike(long userId, long tweetId) {
-        requireTweet(tweetId);
+        long authorId = authorOf(tweetId);
         if (likes.delete(tweetId, userId) == 1) {
-            events.publishEvent(new TweetUnliked(tweetId, userId));
+            events.publishEvent(new TweetUnliked(tweetId, authorId, userId));
         }
     }
 
-    private void requireTweet(long tweetId) {
-        if (!tweets.existsById(tweetId)) {
-            throw new NotFoundException("That tweet no longer exists.");
-        }
+    private long authorOf(long tweetId) {
+        return tweets.findAuthorId(tweetId)
+                .orElseThrow(() -> new NotFoundException("That tweet no longer exists."));
     }
 }

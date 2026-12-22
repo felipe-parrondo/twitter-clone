@@ -10,34 +10,27 @@ import java.util.List;
 
 interface NotificationRepository extends Repository<Notification, Long> {
 
-    @Modifying
-    @Query(nativeQuery = true, value = """
-            insert into notifications (recipient_id, actor_id, type, created_at)
-            values (:followeeId, :followerId, 'FOLLOW', now())
-            on conflict do nothing
-            """)
-    void insertFollow(long followerId, long followeeId);
-
-    @Modifying
-    @Query("delete from Notification where type = FOLLOW and recipientId = :followeeId and actor.id = :followerId")
-    void deleteFollow(long followerId, long followeeId);
-
-    /** Finds the author itself, and skips people who like their own tweets. */
+    /** Does nothing if the recipient has been told already. */
     @Modifying
     @Query(nativeQuery = true, value = """
             insert into notifications (recipient_id, actor_id, type, tweet_id, created_at)
-            select author_id, :userId, 'LIKE', id, now() from tweets where id = :tweetId and author_id <> :userId
+            values (:recipientId, :actorId, :type, cast(:tweetId as bigint), now())
             on conflict do nothing
             """)
-    void insertLike(long tweetId, long userId);
+    void insertIfAbsent(long recipientId, long actorId, String type, Long tweetId);
 
     @Modifying
-    @Query("delete from Notification where type = LIKE and tweet.id = :tweetId and actor.id = :userId")
-    void deleteLike(long tweetId, long userId);
+    @Query(nativeQuery = true, value = """
+            delete from notifications
+            where recipient_id = :recipientId and actor_id = :actorId and type = :type
+                and tweet_id is not distinct from cast(:tweetId as bigint)
+            """)
+    void delete(long recipientId, long actorId, String type, Long tweetId);
 
     @Query("""
             select new com.flock.twitter.notification.NotificationResponse(
-                n.id, n.type, n.createdAt, n.readAt is not null, actor.username, actor.displayName, tweet.content)
+                n.id, n.type, n.createdAt, n.readAt is not null, actor.username, actor.displayName,
+                tweet.id, tweet.content)
             from Notification n join n.actor actor left join n.tweet tweet
             where n.recipientId = :recipientId
              and (n.createdAt, n.id) < (:#{#cursor.createdAt()}, :#{#cursor.id()})
