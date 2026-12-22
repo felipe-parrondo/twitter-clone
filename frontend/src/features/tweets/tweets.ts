@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { changeItems, type Pages, useCursorList } from '@/lib/pages'
 
@@ -31,9 +31,12 @@ export function useCreateTweet() {
   return useMutation({
     mutationFn: (content: string) =>
       api<Tweet>('/api/tweets', { method: 'POST', body: { content } }),
-    onSuccess: (tweet) => {
-      for (const key of [homeKey, userKey(tweet.author.username)]) {
-        queryClient.setQueryData<Pages<Tweet>>(key, (data) => data && prepend(data, tweet))
+    onSuccess: async (tweet) => {
+      for (const queryKey of [homeKey, userKey(tweet.author.username)]) {
+        // A request still on its way may have been answered before this tweet existed.
+        await queryClient.cancelQueries({ queryKey })
+        queryClient.setQueryData<Pages<Tweet>>(queryKey, (data) => data && prepend(data, tweet))
+        void queryClient.invalidateQueries({ queryKey })
       }
     },
   })
@@ -44,10 +47,7 @@ export function useDeleteTweet() {
   return useMutation({
     mutationFn: (tweet: Tweet) => api(`/api/tweets/${tweet.id}`, { method: 'DELETE' }),
     onSuccess: (_, deleted) =>
-      queryClient.setQueriesData(
-        { queryKey: tweetsKey },
-        changeItems<Tweet>((tweets) => tweets.filter((tweet) => tweet.id !== deleted.id)),
-      ),
+      changeTweets(queryClient, (tweets) => tweets.filter((tweet) => tweet.id !== deleted.id)),
   })
 }
 
@@ -55,18 +55,14 @@ export function useDeleteTweet() {
 export function useSetLiked(tweetId: number) {
   const queryClient = useQueryClient()
 
-  function show(liked: boolean) {
-    queryClient.setQueriesData(
-      { queryKey: tweetsKey },
-      changeItems<Tweet>((tweets) =>
-        tweets.map((tweet) =>
-          tweet.id === tweetId && tweet.likedByMe !== liked
-            ? { ...tweet, likedByMe: liked, likeCount: tweet.likeCount + (liked ? 1 : -1) }
-            : tweet,
-        ),
+  const show = (liked: boolean) =>
+    changeTweets(queryClient, (tweets) =>
+      tweets.map((tweet) =>
+        tweet.id === tweetId && tweet.likedByMe !== liked
+          ? { ...tweet, likedByMe: liked, likeCount: tweet.likeCount + (liked ? 1 : -1) }
+          : tweet,
       ),
     )
-  }
 
   return useMutation({
     scope: { id: `like-${tweetId}` }, // quick taps reach the API one at a time, in order
@@ -75,6 +71,12 @@ export function useSetLiked(tweetId: number) {
     onMutate: show,
     onError: (_, liked) => show(!liked),
   })
+}
+
+/** Changes every loaded list, after stopping refreshes that would bring the old version back. */
+async function changeTweets(queryClient: QueryClient, change: (tweets: Tweet[]) => Tweet[]) {
+  await queryClient.cancelQueries({ queryKey: tweetsKey })
+  queryClient.setQueriesData({ queryKey: tweetsKey }, changeItems(change))
 }
 
 function prepend(data: Pages<Tweet>, tweet: Tweet): Pages<Tweet> {

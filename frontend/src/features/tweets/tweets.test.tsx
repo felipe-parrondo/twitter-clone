@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { beforeEach, expect, it } from 'vitest'
+import type { Tweet } from '@/features/tweets/tweets'
 import { ada, grace, pageOf, profileOf, tweetBy } from '@/test/data'
 import { renderApp } from '@/test/renderApp'
 import { problem, server } from '@/test/server'
@@ -14,11 +15,13 @@ beforeEach(() => {
 
 it('posts a tweet, clears the composer and shows it on the timeline', async () => {
   let body: unknown
+  const stored = [tweetBy(grace, 'Earlier')]
   server.use(
-    http.get('/api/timeline', () => HttpResponse.json(pageOf([tweetBy(grace, 'Earlier')]))),
+    http.get('/api/timeline', () => HttpResponse.json(pageOf(stored))),
     http.post('/api/tweets', async ({ request }) => {
       body = await request.json()
-      return HttpResponse.json(tweetBy(ada, 'Hello, world'), { status: 201 })
+      stored.unshift(tweetBy(ada, 'Hello, world'))
+      return HttpResponse.json(stored[0], { status: 201 })
     }),
   )
   const user = renderApp('/', { as: ada })
@@ -35,6 +38,31 @@ it('posts a tweet, clears the composer and shows it on the timeline', async () =
   const tweets = screen.getAllByRole('article')
   expect(tweets[0]).toHaveTextContent('Hello, world')
   expect(tweets[1]).toHaveTextContent('Earlier')
+})
+
+it('shows a tweet posted while the timeline was still loading', async () => {
+  let stored: Tweet[] = []
+  let answerFirstRequest = () => {}
+  const posted = new Promise<void>((resolve) => (answerFirstRequest = resolve))
+  server.use(
+    http.get('/api/timeline', async () => {
+      const readBeforePosting = pageOf(stored)
+      if (stored.length === 0) await posted
+      return HttpResponse.json(readBeforePosting)
+    }),
+    http.post('/api/tweets', () => {
+      stored = [tweetBy(ada, 'Too quick')]
+      return HttpResponse.json(stored[0], { status: 201 })
+    }),
+  )
+  const user = renderApp('/', { as: ada })
+
+  await user.type(await screen.findByLabelText('What’s happening?'), 'Too quick')
+  await user.click(screen.getByRole('button', { name: 'Tweet' }))
+  await waitFor(() => expect(screen.getByLabelText('What’s happening?')).toHaveValue(''))
+  answerFirstRequest()
+
+  expect(await screen.findByText('Too quick')).toBeInTheDocument()
 })
 
 it('counts emoji once and blocks tweets over 280 characters', async () => {
@@ -107,10 +135,13 @@ it('points someone with an empty timeline to people they can follow', async () =
 })
 
 it('returns to the timeline after writing on the compose page', async () => {
+  const stored: Tweet[] = []
   server.use(
-    http.post('/api/tweets', () =>
-      HttpResponse.json(tweetBy(ada, 'From my phone'), { status: 201 }),
-    ),
+    http.get('/api/timeline', () => HttpResponse.json(pageOf(stored))),
+    http.post('/api/tweets', () => {
+      stored.unshift(tweetBy(ada, 'From my phone'))
+      return HttpResponse.json(stored[0], { status: 201 })
+    }),
   )
   const user = renderApp('/', { as: ada })
 
