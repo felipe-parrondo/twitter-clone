@@ -1,7 +1,13 @@
-import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  type QueryClient,
+  skipToken,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { changeCached } from '@/lib/cache'
-import { changeItems, type Pages, useCursorList } from '@/lib/pages'
+import { changeItems, type Page, type Pages, useCursorList } from '@/lib/pages'
 
 export type Tweet = {
   id: number
@@ -30,6 +36,7 @@ export const homeKey = [...tweetsKey, 'home'] as const
 const userKey = (username: string) => [...tweetsKey, 'user', username] as const
 const repliesKey = (tweetId: number) => [...tweetsKey, 'replies', tweetId] as const
 const threadsKey = ['threads'] as const
+const announcedKey = ['announcedTweet'] as const
 
 export function useTimeline() {
   return useCursorList<Tweet>(homeKey, '/api/timeline')
@@ -138,6 +145,49 @@ async function changeTweets(queryClient: QueryClient, change: (tweets: Tweet[]) 
       },
   )
   return () => Promise.all([reloadLists(), reloadThreads()])
+}
+
+/** Remembers the newest tweet known to belong in the home timeline, loaded or not. */
+export function announceTweet(queryClient: QueryClient, tweetId: number) {
+  queryClient.setQueryData<number>(announcedKey, (newest = 0) => Math.max(newest, tweetId))
+}
+
+/** For after a time without live updates. If this fails, the next update makes up for it. */
+export async function checkForNewTweets(queryClient: QueryClient) {
+  const page = await api<Page<Tweet>>('/api/timeline').catch(() => null)
+  if (page?.items.length) announceTweet(queryClient, page.items[0].id)
+}
+
+/**
+ * Whether there are tweets that the home timeline does not show yet, and a way to show them. They
+ * wait for a click, so that nothing moves while someone is reading.
+ */
+export function useNewTweets() {
+  const queryClient = useQueryClient()
+  const { data: announcedId = 0 } = useQuery<number>({
+    queryKey: announcedKey,
+    queryFn: skipToken,
+    staleTime: Infinity,
+  })
+  const { data: timeline } = useTimeline()
+  const newestShownId = timeline?.pages[0].items[0]?.id ?? 0
+
+  const show = useMutation({
+    mutationFn: () => {
+      queryClient.setQueryData<Pages<Tweet>>(homeKey, onlyFirstPage)
+      return queryClient.refetchQueries({ queryKey: homeKey }, { throwOnError: true })
+    },
+    // The announced tweet may have been deleted since, so don't rely on it being there now.
+    onSuccess: () =>
+      queryClient.setQueryData<number>(announcedKey, (id) => (id === announcedId ? 0 : id)),
+  })
+
+  return { available: Boolean(timeline) && announcedId > newestShownId, show }
+}
+
+/** The rest loads again on the way down, from where the new first page ends. */
+function onlyFirstPage(data: Pages<Tweet> | undefined) {
+  return data && { pages: data.pages.slice(0, 1), pageParams: data.pageParams.slice(0, 1) }
 }
 
 function prepend(data: Pages<Tweet>, tweet: Tweet): Pages<Tweet> {

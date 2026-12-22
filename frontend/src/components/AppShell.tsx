@@ -2,6 +2,7 @@ import { Bell, House, LogOut, PenLine, Search, UserRound } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Logo } from '@/components/Logo'
 import { useAccount, useLogOut } from '@/features/auth/session'
+import { useLiveUpdates } from '@/features/live/useLiveUpdates'
 import { useUnreadCount } from '@/features/notifications/notifications'
 import { SuggestionsColumn } from '@/features/users/SuggestionsColumn'
 
@@ -12,6 +13,7 @@ import { SuggestionsColumn } from '@/features/users/SuggestionsColumn'
 export function AppShell() {
   const { username } = useAccount()
   const unread = useUnreadCount()
+  useLiveUpdates()
   const logOut = useLogOut()
   const { pathname } = useLocation()
   const destinations = [

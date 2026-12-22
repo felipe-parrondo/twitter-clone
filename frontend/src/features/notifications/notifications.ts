@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { useCursorList } from '@/lib/pages'
 
@@ -15,20 +15,26 @@ export type Notification = {
 
 const listKey = ['notifications'] as const
 const unreadKey = ['unreadNotifications'] as const
-const checkEvery = 30_000
 
 export function useNotifications() {
   return useCursorList<Notification>(listKey, '/api/notifications')
 }
 
-/** How many notifications are unread, checked regularly while the app is on screen. */
+/** How many notifications are unread. */
 export function useUnreadCount() {
   const { data } = useQuery({
     queryKey: unreadKey,
     queryFn: () => api<{ count: number }>('/api/notifications/unread-count'),
-    refetchInterval: checkEvery,
   })
   return data?.count ?? 0
+}
+
+/** Fetches what is on screen again, and the rest when it is next shown. */
+export async function refreshNotifications(queryClient: QueryClient) {
+  await Promise.all([
+    queryClient.invalidateQueries({ queryKey: unreadKey }),
+    queryClient.invalidateQueries({ queryKey: listKey }),
+  ])
 }
 
 /** Marks everything up to the newest one shown, so later arrivals stay unread. */

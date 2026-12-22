@@ -2,6 +2,7 @@ import { File as NodeFile } from 'node:buffer'
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, vi } from 'vitest'
+import { FakeEventSource } from '@/test/live'
 import { server } from '@/test/server'
 
 // jsdom has no layout, so nothing ever scrolls into view. Tests press "Load more" instead.
@@ -12,6 +13,9 @@ vi.stubGlobal(
     disconnect() {}
   },
 )
+
+vi.stubGlobal('scrollTo', () => {})
+vi.stubGlobal('EventSource', FakeEventSource)
 
 // jsdom does not implement modal dialogs either.
 HTMLDialogElement.prototype.showModal = function () {

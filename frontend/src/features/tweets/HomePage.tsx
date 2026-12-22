@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { InfiniteList } from '@/components/InfiniteList'
 import { PageHeader } from '@/components/PageHeader'
 import { EmptyState } from '@/components/states'
+import { NewTweetsButton } from '@/features/tweets/NewTweetsButton'
 import { TweetCard } from '@/features/tweets/TweetCard'
 import { TweetComposer } from '@/features/tweets/TweetComposer'
 import { useTimeline } from '@/features/tweets/tweets'
@@ -13,6 +14,7 @@ export function HomePage() {
       <div className="hidden sm:block">
         <TweetComposer />
       </div>
+      <NewTweetsButton />
       <InfiniteList
         query={useTimeline()}
         getKey={(tweet) => tweet.id}
