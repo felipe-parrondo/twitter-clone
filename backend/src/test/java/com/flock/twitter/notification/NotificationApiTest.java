@@ -147,8 +147,7 @@ class NotificationApiTest extends ApiTest {
     }
 
     private void reply(User user, String content) {
-        assertThat(sendAs(user, POST, "/api/tweets", """
-                {"content": "%s", "replyToId": %d}""".formatted(content, tweet))).hasStatus(201);
+        assertThat(tweetAs(user, content, tweet, null)).hasStatus(201);
     }
 
     private int unread(User user) {

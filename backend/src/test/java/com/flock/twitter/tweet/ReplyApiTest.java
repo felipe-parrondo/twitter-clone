@@ -15,7 +15,6 @@ import java.util.stream.IntStream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.http.HttpMethod.DELETE;
 import static org.springframework.http.HttpMethod.GET;
-import static org.springframework.http.HttpMethod.POST;
 
 class ReplyApiTest extends ApiTest {
 
@@ -32,7 +31,7 @@ class ReplyApiTest extends ApiTest {
 
     @Test
     void repliesToATweet() {
-        assertThat(replyAs(grace, question, "Tea")).hasStatus(201).bodyJson().isLenientlyEqualTo("""
+        assertThat(tweetAs(grace, "Tea", question, null)).hasStatus(201).bodyJson().isLenientlyEqualTo("""
                 {"content": "Tea", "author": {"username": "grace"}, "replyCount": 0,
                  "replyingTo": {"id": %d, "username": "ada"}}""".formatted(question));
 
@@ -72,7 +71,7 @@ class ReplyApiTest extends ApiTest {
 
     @Test
     void appearOnTheAuthorsProfileButNotOnTimelines() throws Exception {
-        replyAs(ada, question, "Answering myself");
+        tweetAs(ada, "Answering myself", question, null);
 
         assertThat(contents(body(getAs(ada, "/api/timeline")))).containsExactly("Tea or coffee?");
         assertThat(contents(body(getAs(ada, "/api/users/ada/tweets"))))
@@ -92,7 +91,7 @@ class ReplyApiTest extends ApiTest {
 
     @Test
     void answersNotFoundForAMissingTweet() {
-        assertThat(replyAs(ada, 0, "Hello?")).hasStatus(404)
+        assertThat(tweetAs(ada, "Hello?", 0L, null)).hasStatus(404)
                 .bodyJson().extractingPath("$.detail").isEqualTo("That tweet no longer exists.");
         assertThat(getAs(ada, "/api/tweets/0/thread")).hasStatus(404);
     }
@@ -101,11 +100,6 @@ class ReplyApiTest extends ApiTest {
     void needsALogin() {
         assertThat(send(GET, "/api/tweets/" + question + "/thread", "")).hasStatus(401);
         assertThat(send(GET, "/api/tweets/" + question + "/replies", "")).hasStatus(401);
-    }
-
-    private MvcTestResult replyAs(User author, long tweetId, String content) {
-        return sendAs(author, POST, "/api/tweets", """
-                {"content": "%s", "replyToId": %d}""".formatted(content, tweetId));
     }
 
     private static String body(MvcTestResult result) throws UnsupportedEncodingException {

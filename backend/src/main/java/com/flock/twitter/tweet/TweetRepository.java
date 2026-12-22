@@ -15,7 +15,8 @@ public interface TweetRepository extends JpaRepository<Tweet, Long> {
     /** Everything a tweet on screen needs, so a page of tweets is always a single query. */
     String SELECT_RESPONSE = """
             select new com.flock.twitter.tweet.TweetResponse(
-                t.id, t.content, t.createdAt, author.username, author.displayName, parent.id, parentAuthor.username,
+                t.id, t.content, t.imageWidth, t.imageHeight, t.createdAt,
+                author.username, author.displayName, parent.id, parentAuthor.username,
                 (select count(*) from TweetLike l where l.tweetId = t.id),
                 exists(select 1 from TweetLike mine where mine.tweetId = t.id and mine.userId = :viewerId),
                 (select count(*) from Tweet reply where reply.parent = t))

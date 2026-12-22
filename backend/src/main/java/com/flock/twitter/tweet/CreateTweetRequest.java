@@ -2,16 +2,20 @@ package com.flock.twitter.tweet;
 
 import com.flock.twitter.common.MaxCodePoints;
 import com.flock.twitter.common.Text;
-import jakarta.validation.constraints.NotBlank;
+import org.springframework.web.multipart.MultipartFile;
 
+/** Sent as a form, because it may carry a file. */
+@TextOrImage
 public record CreateTweetRequest(
-        @NotBlank(message = "Write something first")
         @MaxCodePoints(280)
         String content,
 
-        Long replyToId) {
+        Long replyToId,
+
+        MultipartFile image) {
 
     public CreateTweetRequest {
-        content = Text.clean(content);
+        content = content == null ? "" : Text.clean(content);
+        image = image == null || image.isEmpty() ? null : image;
     }
 }

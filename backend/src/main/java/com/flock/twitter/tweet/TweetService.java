@@ -16,23 +16,32 @@ import java.util.List;
 class TweetService {
 
     private final TweetRepository tweets;
+    private final TweetImageRepository images;
     private final UserRepository users;
     private final UserService userService;
     private final ApplicationEventPublisher events;
 
-    TweetService(TweetRepository tweets, UserRepository users, UserService userService,
-                 ApplicationEventPublisher events) {
+    TweetService(TweetRepository tweets, TweetImageRepository images, UserRepository users,
+                 UserService userService, ApplicationEventPublisher events) {
         this.tweets = tweets;
+        this.images = images;
         this.users = users;
         this.userService = userService;
         this.events = events;
     }
 
     @Transactional
-    TweetResponse create(long authorId, CreateTweetRequest request) {
+    TweetResponse create(long authorId, CreateTweetRequest request, JpegImage image) {
         Tweet parent = request.replyToId() == null ? null
                 : tweets.findAndLock(request.replyToId()).orElseThrow(TweetService::missingTweet);
-        Tweet tweet = tweets.save(new Tweet(users.getReferenceById(authorId), request.content(), parent));
+        Tweet tweet = new Tweet(users.getReferenceById(authorId), request.content(), parent);
+        if (image == null) {
+            tweets.save(tweet);
+        } else {
+            tweet.reserveSpaceFor(image);
+            tweets.save(tweet);
+            images.insert(tweet.getId(), image.data());
+        }
         if (parent != null) {
             events.publishEvent(new TweetReplied(tweet.getId(), authorId, parent.getAuthor().getId()));
         }
@@ -53,6 +62,11 @@ class TweetService {
     }
 
     @Transactional(readOnly = true)
+    byte[] image(long tweetId) {
+        return images.findJpeg(tweetId).orElseThrow(() -> new NotFoundException("That image no longer exists."));
+    }
+
+    @Transactional(readOnly = true)
     ThreadResponse thread(long tweetId, long viewerId) {
         List<TweetResponse> conversation = tweets.findInOrder(tweets.findConversationIds(tweetId), viewerId);
         if (conversation.isEmpty()) {
@@ -67,7 +81,7 @@ class TweetService {
                 tweets.findReplies(tweetId, viewerId, cursor, CursorPage.FETCH_LIMIT), TweetResponse::position);
     }
 
-    /** Takes the replies with it, through the foreign key. */
+    /** Takes its image and the replies with it, through their foreign keys. */
     @Transactional
     void delete(long userId, long tweetId) {
         Tweet tweet = tweets.findById(tweetId).orElseThrow(TweetService::missingTweet);

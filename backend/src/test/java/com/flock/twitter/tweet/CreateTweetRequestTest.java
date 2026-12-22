@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.mock.web.MockMultipartFile;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -16,8 +17,13 @@ class CreateTweetRequestTest {
     @ParameterizedTest
     @NullSource
     @ValueSource(strings = {"", "   ", "\n\t", "\0"})
-    void needsSomeText(String content) {
+    void needsTextUnlessThereIsAnImage(String content) {
+        MockMultipartFile image = new MockMultipartFile("image", new byte[]{1});
+        MockMultipartFile noFileChosen = new MockMultipartFile("image", new byte[0]);
+
         assertThat(isValid(content)).isFalse();
+        assertThat(VALIDATOR.validate(new CreateTweetRequest(content, null, noFileChosen))).isNotEmpty();
+        assertThat(VALIDATOR.validate(new CreateTweetRequest(content, null, image))).isEmpty();
     }
 
     @Test
@@ -38,6 +44,6 @@ class CreateTweetRequestTest {
     }
 
     private static boolean isValid(String content) {
-        return VALIDATOR.validate(new CreateTweetRequest(content, null)).isEmpty();
+        return VALIDATOR.validate(new CreateTweetRequest(content, null, null)).isEmpty();
     }
 }

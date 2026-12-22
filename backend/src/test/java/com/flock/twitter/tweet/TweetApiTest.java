@@ -35,6 +35,12 @@ class TweetApiTest extends ApiTest {
     }
 
     @Test
+    void rejectsAnEmptyTweet() {
+        assertThat(tweetAs(ada, "   ")).hasStatus(400)
+                .bodyJson().extractingPath("$.errors.content").isEqualTo("Write something first");
+    }
+
+    @Test
     void rejectsATweetThatIsTooLong() {
         assertThat(tweetAs(ada, "a".repeat(281))).hasStatus(400)
                 .bodyJson().extractingPath("$.errors.content").isEqualTo("Use 280 characters or fewer");
@@ -62,10 +68,6 @@ class TweetApiTest extends ApiTest {
 
         assertThat(sendAs(grace, DELETE, "/api/tweets/" + id, "")).hasStatus(403);
         assertThat(storedTweets()).isEqualTo(1);
-    }
-
-    private MvcTestResult tweetAs(User author, String content) {
-        return sendAs(author, POST, "/api/tweets", "{\"content\": \"%s\"}".formatted(content));
     }
 
     private long createdId(MvcTestResult created) {

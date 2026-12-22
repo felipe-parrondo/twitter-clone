@@ -28,6 +28,10 @@ public class Tweet {
     private Tweet parent;
 
     private String content;
+    /** Null unless the tweet has an image, which {@link TweetImage} holds. */
+    private Integer imageWidth;
+    private Integer imageHeight;
+
     private Instant createdAt;
 
     protected Tweet() {
@@ -39,6 +43,11 @@ public class Tweet {
         this.parent = parent;
         this.content = content;
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS); // the precision PostgreSQL keeps
+    }
+
+    void reserveSpaceFor(JpegImage image) {
+        this.imageWidth = image.width();
+        this.imageHeight = image.height();
     }
 
     public boolean isWrittenBy(long userId) {
@@ -59,6 +68,14 @@ public class Tweet {
 
     public String getContent() {
         return content;
+    }
+
+    public Integer getImageWidth() {
+        return imageWidth;
+    }
+
+    public Integer getImageHeight() {
+        return imageHeight;
     }
 
     public Instant getCreatedAt() {
