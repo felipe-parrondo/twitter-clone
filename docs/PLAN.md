@@ -78,7 +78,7 @@ seconds. Follow and like publish an application event, so neither depends on the
 |---|---|
 | `POST /api/auth/register`, `/login`, `/logout`; `GET /api/auth/me` | Authentication |
 | `GET /api/users?query=` | Search |
-| `GET /api/users/{username}`; `PATCH /api/users/me` | View a profile, edit your own |
+| `GET /api/users/{username}`; `PUT /api/users/me` | View a profile, edit your own |
 | `GET /api/users/{username}/tweets`, `/followers`, `/following` | Profile lists, paginated |
 | `PUT`, `DELETE /api/users/{username}/follow` | Follow, unfollow |
 | `GET /api/timeline?cursor=` | Home timeline |

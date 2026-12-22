@@ -36,6 +36,11 @@ public class User {
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS); // the precision PostgreSQL keeps
     }
 
+    public void updateProfile(String displayName, String bio) {
+        this.displayName = displayName;
+        this.bio = bio;
+    }
+
     public Long getId() {
         return id;
     }

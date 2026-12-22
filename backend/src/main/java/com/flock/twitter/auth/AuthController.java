@@ -1,8 +1,8 @@
 package com.flock.twitter.auth;
 
 import com.flock.twitter.user.AccountResponse;
-import com.flock.twitter.user.AccountService;
 import com.flock.twitter.user.User;
+import com.flock.twitter.user.UserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -24,14 +24,14 @@ import org.springframework.web.bind.annotation.RestController;
 class AuthController {
 
     private final RegistrationService registrationService;
-    private final AccountService accountService;
+    private final UserService userService;
     private final AuthenticationManager authenticationManager;
     private final SessionLogin sessionLogin;
 
-    AuthController(RegistrationService registrationService, AccountService accountService,
+    AuthController(RegistrationService registrationService, UserService userService,
                    AuthenticationManager authenticationManager, SessionLogin sessionLogin) {
         this.registrationService = registrationService;
-        this.accountService = accountService;
+        this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.sessionLogin = sessionLogin;
     }
@@ -57,11 +57,11 @@ class AuthController {
         Authentication authentication = authenticationManager.authenticate(
                 UsernamePasswordAuthenticationToken.unauthenticated(body.email(), body.password()));
         sessionLogin.start(authentication, request, response);
-        return accountService.get(((AuthenticatedUser) authentication.getPrincipal()).id());
+        return userService.account(((AuthenticatedUser) authentication.getPrincipal()).id());
     }
 
     @GetMapping("/me")
     AccountResponse me(@AuthenticationPrincipal AuthenticatedUser me) {
-        return accountService.get(me.id());
+        return userService.account(me.id());
     }
 }
