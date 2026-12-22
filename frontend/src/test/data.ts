@@ -37,6 +37,7 @@ export function tweetBy(author: Tweet['author'], content: string, parent?: Tweet
   return {
     id: nextId++,
     content,
+    image: null,
     createdAt: '2026-01-15T12:00:00Z',
     author: { username, displayName },
     replyingTo: parent ? { id: parent.id, username: parent.author.username } : null,

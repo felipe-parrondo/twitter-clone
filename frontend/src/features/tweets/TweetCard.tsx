@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { Avatar } from '@/components/Avatar'
 import { TweetActions } from '@/features/tweets/TweetActions'
+import { TweetImage } from '@/features/tweets/TweetImage'
 import type { Tweet } from '@/features/tweets/tweets'
 import { formatAge, formatDateTime } from '@/lib/time'
 
@@ -52,6 +53,7 @@ export function TweetCard({ tweet, inThread, onDeleted }: TweetCardProps) {
           <p className="text-sm text-muted">Replying to @{replyingTo.username}</p>
         )}
         <p className="mt-0.5 wrap-anywhere whitespace-pre-wrap">{tweet.content}</p>
+        <TweetImage tweet={tweet} />
         <div className="relative z-1 mt-1 w-fit">
           <TweetActions tweet={tweet} onDeleted={onDeleted} />
         </div>

@@ -14,12 +14,12 @@ beforeEach(() => {
 })
 
 it('posts a tweet, clears the composer and shows it on the timeline', async () => {
-  let body: unknown
+  let form: FormData | undefined
   const stored = [tweetBy(grace, 'Earlier')]
   server.use(
     http.get('/api/timeline', () => HttpResponse.json(pageOf(stored))),
     http.post('/api/tweets', async ({ request }) => {
-      body = await request.json()
+      form = await request.formData()
       stored.unshift(tweetBy(ada, 'Hello, world'))
       return HttpResponse.json(stored[0], { status: 201 })
     }),
@@ -34,7 +34,7 @@ it('posts a tweet, clears the composer and shows it on the timeline', async () =
   await user.click(button)
 
   await waitFor(() => expect(composer).toHaveValue(''))
-  expect(body).toEqual({ content: 'Hello, world' })
+  expect([...form!.entries()]).toEqual([['content', 'Hello, world']])
   const tweets = screen.getAllByRole('article')
   expect(tweets[0]).toHaveTextContent('Hello, world')
   expect(tweets[1]).toHaveTextContent('Earlier')

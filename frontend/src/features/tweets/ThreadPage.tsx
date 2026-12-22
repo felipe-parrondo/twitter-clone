@@ -6,6 +6,7 @@ import { EmptyState, ErrorState, Spinner } from '@/components/states'
 import { TweetActions } from '@/features/tweets/TweetActions'
 import { TweetCard } from '@/features/tweets/TweetCard'
 import { TweetComposer } from '@/features/tweets/TweetComposer'
+import { TweetImage } from '@/features/tweets/TweetImage'
 import { type Tweet, useReplies, useThread } from '@/features/tweets/tweets'
 import { formatDateTime } from '@/lib/time'
 
@@ -57,7 +58,10 @@ function MainTweet({ tweet, onDeleted }: { tweet: Tweet; onDeleted: (tweet: Twee
           <span className="block truncate text-muted">@{author.username}</span>
         </span>
       </Link>
-      <p className="text-xl wrap-anywhere whitespace-pre-wrap">{tweet.content}</p>
+      {tweet.content && (
+        <p className="text-xl wrap-anywhere whitespace-pre-wrap">{tweet.content}</p>
+      )}
+      <TweetImage tweet={tweet} />
       <time dateTime={tweet.createdAt} className="text-sm text-muted">
         {formatDateTime(tweet.createdAt)}
       </time>

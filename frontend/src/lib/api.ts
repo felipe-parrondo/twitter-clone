@@ -13,6 +13,7 @@ export class ApiError extends Error {
 
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  /** A form is sent as it is, and anything else as JSON. */
   body?: unknown
 }
 
@@ -22,10 +23,15 @@ export async function api<T = void>(
   { method = 'GET', body }: RequestOptions = {},
 ): Promise<T> {
   const headers: Record<string, string> = {}
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
+  const isForm = body instanceof FormData
+  if (body !== undefined && !isForm) headers['Content-Type'] = 'application/json'
   if (method !== 'GET') headers['X-XSRF-TOKEN'] = await csrfToken()
 
-  const response = await send(path, { method, headers, body: JSON.stringify(body) })
+  const response = await send(path, {
+    method,
+    headers,
+    body: isForm ? body : JSON.stringify(body),
+  })
   const text = await response.text()
   if (!response.ok) throw toApiError(response.status, text)
   return (text ? JSON.parse(text) : undefined) as T

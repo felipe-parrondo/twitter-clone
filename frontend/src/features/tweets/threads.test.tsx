@@ -19,12 +19,12 @@ function serveThread(tweet: Tweet, { ancestors = [] as Tweet[], replies = [] as 
 it('opens a tweet from the timeline and posts a reply', async () => {
   const question = tweetBy(grace, 'Tea or coffee?')
   const replies: Tweet[] = []
-  let body: unknown
+  let form: FormData | undefined
   serveThread(question, { replies })
   server.use(
     http.get('/api/timeline', () => HttpResponse.json(pageOf([question]))),
     http.post('/api/tweets', async ({ request }) => {
-      body = await request.json()
+      form = await request.formData()
       replies.unshift(tweetBy(ada, 'Tea, always', question))
       return HttpResponse.json(replies[0], { status: 201 })
     }),
@@ -40,7 +40,8 @@ it('opens a tweet from the timeline and posts a reply', async () => {
   await user.click(screen.getByRole('button', { name: 'Reply' }))
 
   await waitFor(() => expect(composer).toHaveValue(''))
-  expect(body).toEqual({ content: 'Tea, always', replyToId: question.id })
+  expect(form!.get('content')).toBe('Tea, always')
+  expect(form!.get('replyToId')).toBe(String(question.id))
   const [main, reply] = await screen.findAllByRole('article')
   expect(within(main).getByRole('link', { name: 'Reply, 1 reply' })).toBeInTheDocument()
   expect(reply).toHaveTextContent('Tea, always')

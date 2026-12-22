@@ -6,6 +6,8 @@ import { changeItems, type Pages, useCursorList } from '@/lib/pages'
 export type Tweet = {
   id: number
   content: string
+  /** The size is known before the image has loaded, so nothing moves when it does. */
+  image: { url: string; width: number; height: number } | null
   createdAt: string
   author: { username: string; displayName: string }
   /** The tweet this one answers, or null if it starts a conversation. */
@@ -17,6 +19,8 @@ export type Tweet = {
 
 /** A tweet and the conversation above it, starting with the first tweet. */
 export type Thread = { ancestors: Tweet[]; tweet: Tweet }
+
+export type NewTweet = { content: string; image?: Blob }
 
 export const maxTweetLength = 280
 
@@ -50,8 +54,13 @@ export function useThread(tweetId: number) {
 export function useCreateTweet(replyingTo?: Tweet) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (content: string) =>
-      api<Tweet>('/api/tweets', { method: 'POST', body: { content, replyToId: replyingTo?.id } }),
+    mutationFn: ({ content, image }: NewTweet) => {
+      const form = new FormData()
+      form.set('content', content)
+      if (replyingTo) form.set('replyToId', String(replyingTo.id))
+      if (image) form.set('image', image, 'image.jpg')
+      return api<Tweet>('/api/tweets', { method: 'POST', body: form })
+    },
     onSuccess: async (tweet) => {
       if (replyingTo) await changeReplyCount(queryClient, replyingTo.id, 1)
 
