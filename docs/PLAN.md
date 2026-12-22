@@ -18,8 +18,8 @@ React single-page app, Spring Boot REST API, PostgreSQL. One repository, two app
 ## 2. Repository layout
 
 ```
-backend/    src/main/java/.../{auth,user,tweet,follow,like,notification,common}
-frontend/   src/{features/{auth,tweets,users,search,notifications},components,lib,test}
+backend/    src/main/java/.../{auth,user,tweet,follow,like,notification,seed,common}
+frontend/   src/{features/{auth,tweets,users,notifications},components,lib,test}
 e2e/        Playwright
 docker-compose.yml   .env.example   README.md   CLAUDE.md   .github/workflows/ci.yml
 ```
@@ -53,7 +53,7 @@ Deleting someone else's tweet gets 403.
 
 **Timeline: assembled when read.** One query selects tweets by the user and the people they follow, newest
 first. Including your own tweets goes slightly beyond the brief, so that a new tweet appears straight away. The
-README will note precomputed timelines as the option at larger scale.
+README notes precomputed timelines as the option at larger scale.
 
 **Pagination: cursor on `(created_at, id)`.** Offsets repeat or skip rows when tweets arrive mid-scroll.
 
@@ -69,7 +69,7 @@ counts as two in Java and JavaScript but one in the database.
 people, so a new user has someone to follow.
 
 **Notifications (bonus):** new follower and new like. None for your own actions. Undoing the action removes the
-notification, so toggling cannot spam anyone. Opening the page marks all as read. The badge polls every 30
+notification, so toggling cannot spam anyone. Opening the page marks what it shows as read. The badge polls every 30
 seconds. Follow and like publish an application event, so neither depends on the notification code.
 
 ## 5. API
@@ -88,12 +88,12 @@ seconds. Follow and like publish an application event, so neither depends on the
 
 ## 6. Screens
 
-`/login`, `/register`, `/` (timeline and composer), `/search`, `/notifications`, `/u/:username`,
+`/login`, `/register`, `/` (timeline and composer), `/compose` (phones), `/search`, `/notifications`, `/u/:username`,
 `/u/:username/followers`, `/u/:username/following`, `/settings/profile`.
 
 - Under 640px: one column, bottom navigation, floating compose button.
 - 640 to 1024px: icon rail and content column.
-- Over 1024px: labelled sidebar, content, and a right column with search.
+- Over 1024px: labelled sidebar, content, and a right column with people to follow.
 
 Every list has loading, empty, error and end-of-list states. Avatars are initials on a colour derived from the
 username.
@@ -143,7 +143,7 @@ Small commits on `main`, never squashed, each with its own tests and a passing b
 
 ## 9. Seed and runbook
 
-- 12 users, about 150 tweets spread over two weeks, uneven follows, cross-likes, and one documented demo login.
+- 12 users, about 110 tweets spread over two weeks, uneven follows, cross-likes, and one documented demo login.
 - The seed uses fixed randomness and does nothing if the data already exists.
 - **Quick path:** `docker compose up --build` starts everything, seeded.
 - **Development path:** database in Docker, API through the Maven wrapper, web through Vite, seed as its own command.
