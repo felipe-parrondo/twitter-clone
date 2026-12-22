@@ -52,8 +52,8 @@ public abstract class ApiTest {
         return request(method, path, json).with(user(new AuthenticatedUser(sender))).exchange();
     }
 
-    protected MvcTestResult getAs(User sender, String path) {
-        return sendAs(sender, HttpMethod.GET, path, "");
+    protected MvcTestResult getAs(User sender, String path, Object... uriVariables) {
+        return mvc.get().uri(path, uriVariables).with(user(new AuthenticatedUser(sender))).exchange();
     }
 
     private MockMvcTester.MockMvcRequestBuilder request(HttpMethod method, String path, String json) {
