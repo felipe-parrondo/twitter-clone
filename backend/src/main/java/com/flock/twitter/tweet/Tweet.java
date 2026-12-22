@@ -23,6 +23,10 @@ public class Tweet {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private User author;
 
+    /** The tweet this one replies to, or null if it starts a conversation. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    private Tweet parent;
+
     private String content;
     private Instant createdAt;
 
@@ -30,8 +34,9 @@ public class Tweet {
         // for JPA
     }
 
-    public Tweet(User author, String content) {
+    public Tweet(User author, String content, Tweet parent) {
         this.author = author;
+        this.parent = parent;
         this.content = content;
         this.createdAt = Instant.now().truncatedTo(ChronoUnit.MICROS); // the precision PostgreSQL keeps
     }
@@ -46,6 +51,10 @@ public class Tweet {
 
     public User getAuthor() {
         return author;
+    }
+
+    public Tweet getParent() {
+        return parent;
     }
 
     public String getContent() {

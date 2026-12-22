@@ -28,4 +28,10 @@ public class Tweets {
                 "insert into tweets (author_id, content, created_at) values (?, ?, ?) returning id",
                 Long.class, author.getId(), content, Timestamp.from(createdAt));
     }
+
+    public long reply(User author, long parentId, String content, Instant createdAt) {
+        return jdbc.queryForObject(
+                "insert into tweets (author_id, parent_id, content, created_at) values (?, ?, ?, ?) returning id",
+                Long.class, author.getId(), parentId, content, Timestamp.from(createdAt));
+    }
 }

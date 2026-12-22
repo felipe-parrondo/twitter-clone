@@ -7,7 +7,9 @@ import jakarta.validation.constraints.NotBlank;
 public record CreateTweetRequest(
         @NotBlank(message = "Write something first")
         @MaxCodePoints(280)
-        String content) {
+        String content,
+
+        Long replyToId) {
 
     public CreateTweetRequest {
         content = Text.clean(content);

@@ -38,6 +38,17 @@ class TweetController {
         tweetService.delete(me.id(), id);
     }
 
+    @GetMapping("/tweets/{id}/thread")
+    ThreadResponse thread(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable long id) {
+        return tweetService.thread(id, me.id());
+    }
+
+    @GetMapping("/tweets/{id}/replies")
+    CursorPage<TweetResponse> replies(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable long id,
+                                      @RequestParam(defaultValue = "") Cursor cursor) {
+        return tweetService.replies(id, me.id(), cursor);
+    }
+
     @GetMapping("/timeline")
     CursorPage<TweetResponse> timeline(@AuthenticationPrincipal AuthenticatedUser me,
                                        @RequestParam(defaultValue = "") Cursor cursor) {

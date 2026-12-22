@@ -9,6 +9,8 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 class TweetService {
 
@@ -24,7 +26,10 @@ class TweetService {
 
     @Transactional
     TweetResponse create(long authorId, CreateTweetRequest request) {
-        return TweetResponse.ofNew(tweets.save(new Tweet(users.getReferenceById(authorId), request.content())));
+        Tweet parent = request.replyToId() == null ? null
+                : tweets.findAndLock(request.replyToId()).orElseThrow(TweetService::missingTweet);
+        return TweetResponse.ofNew(tweets.save(
+                new Tweet(users.getReferenceById(authorId), request.content(), parent)));
     }
 
     @Transactional(readOnly = true)
@@ -40,13 +45,32 @@ class TweetService {
                 TweetResponse::position);
     }
 
+    @Transactional(readOnly = true)
+    ThreadResponse thread(long tweetId, long viewerId) {
+        List<TweetResponse> conversation = tweets.findInOrder(tweets.findConversationIds(tweetId), viewerId);
+        if (conversation.isEmpty()) {
+            throw missingTweet();
+        }
+        return new ThreadResponse(conversation.subList(0, conversation.size() - 1), conversation.getLast());
+    }
+
+    @Transactional(readOnly = true)
+    CursorPage<TweetResponse> replies(long tweetId, long viewerId, Cursor cursor) {
+        return CursorPage.of(
+                tweets.findReplies(tweetId, viewerId, cursor, CursorPage.FETCH_LIMIT), TweetResponse::position);
+    }
+
+    /** Takes the replies with it, through the foreign key. */
     @Transactional
     void delete(long userId, long tweetId) {
-        Tweet tweet = tweets.findById(tweetId)
-                .orElseThrow(() -> new NotFoundException("That tweet no longer exists."));
+        Tweet tweet = tweets.findById(tweetId).orElseThrow(TweetService::missingTweet);
         if (!tweet.isWrittenBy(userId)) {
             throw new AccessDeniedException("Only the author can delete a tweet");
         }
         tweets.delete(tweet);
+    }
+
+    private static NotFoundException missingTweet() {
+        return new NotFoundException("That tweet no longer exists.");
     }
 }

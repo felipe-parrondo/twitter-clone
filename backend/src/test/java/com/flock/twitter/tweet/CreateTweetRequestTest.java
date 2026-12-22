@@ -38,6 +38,6 @@ class CreateTweetRequestTest {
     }
 
     private static boolean isValid(String content) {
-        return VALIDATOR.validate(new CreateTweetRequest(content)).isEmpty();
+        return VALIDATOR.validate(new CreateTweetRequest(content, null)).isEmpty();
     }
 }

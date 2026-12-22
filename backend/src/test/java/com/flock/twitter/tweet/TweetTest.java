@@ -14,7 +14,7 @@ class TweetTest {
     void knowsWhoWroteIt() {
         User ada = new User("ada@example.com", "ada", "Ada", "hash");
         ReflectionTestUtils.setField(ada, "id", 1000L);
-        Tweet tweet = new Tweet(ada, "hello");
+        Tweet tweet = new Tweet(ada, "hello", null);
 
         assertThat(tweet.isWrittenBy(1000L)).isTrue();
         assertThat(tweet.isWrittenBy(1001L)).isFalse();
@@ -22,7 +22,7 @@ class TweetTest {
 
     @Test
     void keepsNoMorePrecisionThanTheDatabaseCanReturn() {
-        Instant createdAt = new Tweet(null, "hello").getCreatedAt();
+        Instant createdAt = new Tweet(null, "hello", null).getCreatedAt();
 
         assertThat(createdAt.getNano() % 1000).isZero();
     }
