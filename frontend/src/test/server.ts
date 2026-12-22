@@ -9,6 +9,7 @@ export const server = setupServer(
     return new HttpResponse(null, { status: 204 })
   }),
   http.get('/api/timeline', () => HttpResponse.json({ items: [], nextCursor: null })),
+  http.get('/api/notifications/unread-count', () => HttpResponse.json({ count: 0 })),
   http.get('/api/users', () => HttpResponse.json([])),
 )
 
