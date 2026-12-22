@@ -1,6 +1,7 @@
 package com.flock.twitter.seed;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.core.io.Resource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -9,6 +10,9 @@ import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.sql.Timestamp;
@@ -17,6 +21,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 /**
@@ -30,6 +35,12 @@ class Seeder {
     static final String PASSWORD = "chirp-demo-2026";
 
     private static final Duration TWEETS_SPAN = Duration.ofDays(14);
+
+    /** The start of the tweet that each image belongs to. */
+    private static final Map<String, String> IMAGES = Map.of(
+            "fog.jpg", "Fog this morning.",
+            "staircase.jpg", "A good staircase",
+            "whale.jpg", "A right whale surfaced");
 
     private final JdbcTemplate jdbc;
     private final PasswordEncoder passwordEncoder;
@@ -60,6 +71,7 @@ class Seeder {
 
         List<Long> userIds = createUsers(people, now, random);
         List<SeededTweet> tweets = createTweets(people, userIds, now, random);
+        addImages(tweets);
         createFollows(userIds, now, random);
         createLikes(userIds, tweets, now, random);
         createLikes(userIds, createConversations(tweets, now, random), now, random);
@@ -101,13 +113,31 @@ class Seeder {
         return tweets;
     }
 
+    /** They were drawn for this project, so they are safe to share. */
+    private void addImages(List<SeededTweet> tweets) {
+        IMAGES.forEach((file, start) -> {
+            long id = startingWith(start, tweets).id();
+            try {
+                byte[] jpeg = new ClassPathResource("seed/images/" + file).getContentAsByteArray();
+                BufferedImage image = ImageIO.read(new ByteArrayInputStream(jpeg));
+                jdbc.update("update tweets set image_width = ?, image_height = ? where id = ?",
+                        image.getWidth(), image.getHeight(), id);
+                jdbc.update("insert into tweet_images (tweet_id, jpeg) values (?, ?)", id, jpeg);
+            } catch (IOException ex) {
+                throw new IllegalStateException("Could not read the seed images", ex);
+            }
+        });
+    }
+
+    private static SeededTweet startingWith(String start, List<SeededTweet> tweets) {
+        return tweets.stream().filter(tweet -> tweet.content().startsWith(start)).findFirst().orElseThrow();
+    }
+
     private List<SeededTweet> createConversations(List<SeededTweet> tweets, Instant now, Random random) {
         List<SeededTweet> created = new ArrayList<>();
         for (Conversation conversation : read(conversationsFile, new TypeReference<List<Conversation>>() {
         })) {
-            SeededTweet start = tweets.stream()
-                    .filter(tweet -> tweet.content().startsWith(conversation.tweet())).findFirst().orElseThrow();
-            createReplies(start, conversation.replies(), now, random, created);
+            createReplies(startingWith(conversation.tweet(), tweets), conversation.replies(), now, random, created);
         }
         return created;
     }
