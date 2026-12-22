@@ -9,7 +9,9 @@ export function UserRow({ user, compact }: { user: UserSummary; compact?: boolea
   const isMe = useAccount().username === user.username
 
   return (
-    <div className="flex items-start gap-3 border-b border-line p-4">
+    <div
+      className={`flex gap-3 border-b border-line ${compact ? 'items-center p-3 text-sm' : 'items-start p-4'}`}
+    >
       <Link to={`/u/${user.username}`} className="group flex min-w-0 flex-1 gap-3">
         <Avatar {...user} className={compact ? 'size-10 text-sm' : undefined} />
         <span className="min-w-0">
