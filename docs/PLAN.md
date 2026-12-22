@@ -106,7 +106,7 @@ username.
 | Backend integration | Spring Boot Test, Testcontainers | Every endpoint: success, 400, 401, 403, 404, 409; pagination with equal timestamps; double like and double follow |
 | Backend end to end | Real server on a random port | Register, me, logout, 401, login; CSRF rejection; session id changes at login |
 | Frontend integration | Vitest, Testing Library, MSW | Login, create tweet, follow, like with rollback on failure, protected route redirect |
-| Browser end to end | Playwright, mobile and desktop sizes | Full authentication flow, then tweet, follow and like |
+| Browser end to end | Playwright, phone, tablet and desktop sizes | Full authentication flow, then tweet, follow and like |
 
 JaCoCo fails the build below 85% line coverage. The brief says 80% in section 5.1 but 85%+ in the rubric, so 85%
 is the floor and 90% the target.
@@ -151,12 +151,12 @@ Small commits on `main`, never squashed, each with its own tests and a passing b
 
 ## 10. Definition of done
 
-- [ ] Every item in sections 4 and 5 of the brief works in the browser at 375px, 768px and 1280px
+- [x] Every item in sections 4 and 5 of the brief works in the browser at 375px, 768px and 1280px
 - [ ] Backend coverage at or above 85%, all suites green locally and in CI
-- [ ] A fresh clone in an empty folder starts by following the README only, on both paths
-- [ ] `mvnw` has LF line endings and its executable bit (a common break when committing from Windows)
-- [ ] No secrets in the history; `.env.example` lists every variable
-- [ ] README covers all five technical-decision topics, including how AI tools were used
+- [x] A fresh clone in an empty folder starts by following the README only, on both paths
+- [x] `mvnw` has LF line endings and its executable bit (a common break when committing from Windows)
+- [x] No secrets in the history; `.env.example` lists every variable
+- [x] README covers all five technical-decision topics, including how AI tools were used
 - [ ] Repository is public, or the evaluators have access, and the code is on `main`
 
 ## 11. If time runs short
