@@ -41,6 +41,7 @@ export function AppShell() {
                 key={to}
                 to={to}
                 end={to === '/'}
+                aria-label={badge > 0 ? `${label}, ${badge} new` : undefined}
                 className="flex min-h-14 flex-1 items-center justify-center gap-4 font-semibold text-muted hover:text-ink aria-[current=page]:text-accent sm:min-h-12 sm:min-w-12 sm:flex-none sm:rounded-full sm:hover:bg-canvas lg:justify-start lg:px-3"
               >
                 <span className="relative">
@@ -54,10 +55,7 @@ export function AppShell() {
                     </span>
                   )}
                 </span>
-                <span className="sr-only lg:not-sr-only">
-                  {label}
-                  {badge > 0 && <span className="sr-only">, {badge} new</span>}
-                </span>
+                <span className="sr-only lg:not-sr-only">{label}</span>
               </NavLink>
             ))}
           </nav>
