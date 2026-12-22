@@ -4,6 +4,7 @@ import com.flock.twitter.common.Cursor;
 import com.flock.twitter.common.CursorPage;
 import com.flock.twitter.common.NotFoundException;
 import com.flock.twitter.user.UserRepository;
+import com.flock.twitter.user.UserService;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,10 +14,12 @@ class TweetService {
 
     private final TweetRepository tweets;
     private final UserRepository users;
+    private final UserService userService;
 
-    TweetService(TweetRepository tweets, UserRepository users) {
+    TweetService(TweetRepository tweets, UserRepository users, UserService userService) {
         this.tweets = tweets;
         this.users = users;
+        this.userService = userService;
     }
 
     @Transactional
@@ -26,11 +29,9 @@ class TweetService {
 
     @Transactional(readOnly = true)
     CursorPage<TweetResponse> byAuthor(String username, Cursor cursor) {
-        if (!users.existsByUsername(username)) {
-            throw new NotFoundException("Nobody uses that username.");
-        }
         return CursorPage.of(
-                tweets.findByAuthor(username, cursor, CursorPage.FETCH_LIMIT), TweetResponse::position);
+                tweets.findByAuthor(userService.idOf(username), cursor, CursorPage.FETCH_LIMIT),
+                TweetResponse::position);
     }
 
     @Transactional

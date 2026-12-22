@@ -21,6 +21,6 @@ public interface TweetRepository extends JpaRepository<Tweet, Long> {
             order by t.createdAt desc, t.id desc
             """;
 
-    @Query(SELECT_RESPONSE + "where author.username = :username" + AFTER_CURSOR_NEWEST_FIRST)
-    List<TweetResponse> findByAuthor(String username, Cursor cursor, Limit limit);
+    @Query(SELECT_RESPONSE + "where author.id = :authorId" + AFTER_CURSOR_NEWEST_FIRST)
+    List<TweetResponse> findByAuthor(long authorId, Cursor cursor, Limit limit);
 }

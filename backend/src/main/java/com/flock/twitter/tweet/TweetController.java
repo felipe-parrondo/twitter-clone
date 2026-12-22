@@ -3,7 +3,6 @@ package com.flock.twitter.tweet;
 import com.flock.twitter.auth.AuthenticatedUser;
 import com.flock.twitter.common.Cursor;
 import com.flock.twitter.common.CursorPage;
-import com.flock.twitter.common.Text;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -41,6 +40,6 @@ class TweetController {
 
     @GetMapping("/users/{username}/tweets")
     CursorPage<TweetResponse> byAuthor(@PathVariable String username, @RequestParam(defaultValue = "") Cursor cursor) {
-        return tweetService.byAuthor(Text.cleanLowerCase(username), cursor);
+        return tweetService.byAuthor(username, cursor);
     }
 }

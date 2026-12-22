@@ -1,9 +1,11 @@
 package com.flock.twitter.user;
 
 import com.flock.twitter.common.NotFoundException;
+import com.flock.twitter.common.Text;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Usernames arrive as people type them, in any case. */
 @Service
 public class UserService {
 
@@ -26,8 +28,16 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    ProfileResponse profile(String username) {
-        return users.findByUsername(username).map(ProfileResponse::of)
-                .orElseThrow(() -> new NotFoundException("Nobody uses that username."));
+    public long idOf(String username) {
+        return users.findIdByUsername(Text.cleanLowerCase(username)).orElseThrow(UserService::unknownUsername);
+    }
+
+    @Transactional(readOnly = true)
+    ProfileResponse profile(String username, long viewerId) {
+        return users.findProfile(Text.cleanLowerCase(username), viewerId).orElseThrow(UserService::unknownUsername);
+    }
+
+    private static NotFoundException unknownUsername() {
+        return new NotFoundException("Nobody uses that username.");
     }
 }

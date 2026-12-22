@@ -1,7 +1,6 @@
 package com.flock.twitter.user;
 
 import com.flock.twitter.auth.AuthenticatedUser;
-import com.flock.twitter.common.Text;
 import jakarta.validation.Valid;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -29,7 +28,7 @@ class UserController {
     }
 
     @GetMapping("/{username}")
-    ProfileResponse profile(@PathVariable String username) {
-        return userService.profile(Text.cleanLowerCase(username));
+    ProfileResponse profile(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable String username) {
+        return userService.profile(username, me.id());
     }
 }
