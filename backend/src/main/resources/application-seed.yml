@@ -1,0 +1,3 @@
+# Runs once to fill an empty database, then exits. Any free port will do, so the API may be running.
+server:
+  port: 0

@@ -1,0 +1,199 @@
+[
+  {
+    "username": "lucia",
+    "displayName": "Lucía Ferreyra",
+    "bio": "Backend developer in Córdoba. Coffee first, questions later.",
+    "tweets": [
+      "Deleted 400 lines today and everything still works. Best day this month.",
+      "Is it still a side project if I think about it all day?",
+      "Rubber duck debugging works better with an actual duck. The one at the park is a good listener.",
+      "Reminder: the bug is never in the compiler. Except that one time, and I will never stop talking about it.",
+      "Mate, rain, and a green build. That's the tweet. 🧉",
+      "I renamed a variable and finally understood my own code.",
+      "Whoever wrote this comment in 2019, thank you. You saved me two hours.",
+      "Learning to say \"I don't know yet\" in meetings. Highly recommended.",
+      "Three code reviews before lunch. My eyes are now 80 columns wide.",
+      "Hiking the Quebrada del Condorito on Saturday. Zero signal, can't wait."
+    ]
+  },
+  {
+    "username": "tomasr",
+    "displayName": "Tomás Rinaldi",
+    "bio": "Film photographer. I still think in 36 frames.",
+    "tweets": [
+      "Shot a whole roll of the same street corner. Eleven good ones, which is ten more than usual.",
+      "Fog this morning. Cancelled everything and went out with the camera.",
+      "People ask why film. Because I can't check the screen, so I look at the street instead.",
+      "Found an old lens at the Sunday market for the price of a sandwich. There is fungus in it. I love it.",
+      "The best light of the day lasts nine minutes. I timed it.",
+      "New prints are drying on every flat surface in the flat. Dinner is on the floor tonight.",
+      "Tip: walk the route once without the camera. You'll see more on the second lap.",
+      "I left the lens cap on for an entire birthday party. Sorry, Nico.",
+      "Black and white doesn't hide a boring photo. It just makes it a boring photo from 1950."
+    ]
+  },
+  {
+    "username": "priya_n",
+    "displayName": "Priya Nair",
+    "bio": "Data scientist. I make charts and then argue with them.",
+    "tweets": [
+      "The average is hiding something. The average is always hiding something.",
+      "Spent the morning cleaning data and the afternoon finding out it was the wrong data.",
+      "My favourite chart type is a sorted bar chart. Yes, really. Fight me.",
+      "Correlation isn't causation, but it is a very good reason to go and look.",
+      "Someone asked for \"just a quick number\". It has been four days.",
+      "Label your axes. Label them for the person who opens this in two years. That person is you.",
+      "I taught my nephew what a median is using sweets. He understands it better than half my meetings.",
+      "Reading a paper with 14 authors and one graph.",
+      "If the result looks too good, it's a bug. If it looks bad, it's also a bug, but check twice.",
+      "Monsoon playlist on, notebook open, phone in another room."
+    ]
+  },
+  {
+    "username": "marcowe",
+    "displayName": "Marco Weiss",
+    "bio": "Baker. Up at 3 so you can have breakfast.",
+    "tweets": [
+      "3:10 am. The city is quiet and the oven isn't.",
+      "Today's sourdough has opinions.",
+      "Butter is at record prices again. The croissants would like a word with the economy.",
+      "A customer asked if the bread was fresh. It was still singing. 🍞",
+      "Sold out by 9. Sorry to everyone who sleeps at normal hours.",
+      "Humidity changed overnight, so everything I knew yesterday is wrong.",
+      "Teaching the new apprentice to shape baguettes. The first ten look like boats. Mine did too.",
+      "The secret ingredient is time. It's also the expensive one.",
+      "Day off tomorrow. I will wake up at 3 anyway and stare at the ceiling."
+    ]
+  },
+  {
+    "username": "sofiaq",
+    "displayName": "Sofía Quiroga",
+    "bio": "Marine biologist. Ask me about sea slugs. Please.",
+    "tweets": [
+      "Two hours in cold water to count things smaller than a grain of rice. I love my job.",
+      "A right whale surfaced next to the boat and looked at us like we owed it money. 🐋",
+      "Sea slugs can steal the ability to photosynthesise from what they eat. And I can't even keep a plant alive.",
+      "Field notes got wet. The irony is noted.",
+      "Low tide at 5:40 tomorrow. If you're in Puerto Madryn, come and see the pools.",
+      "The kids at today's school visit asked better questions than my thesis committee.",
+      "Please rinse your sunscreen off before you touch the tide pools. The anemones thank you.",
+      "New species? No. New angle on a very common species? Also no. Beautiful photo, though.",
+      "Wind cancelled the dive, so it's spreadsheets by the sea."
+    ]
+  },
+  {
+    "username": "danokafor",
+    "displayName": "Daniel Okafor",
+    "bio": "Product designer. Removing buttons since 2014.",
+    "tweets": [
+      "Good design is mostly deciding what the page is not about.",
+      "Watched five people use the new flow. Four of them ignored the thing I was proudest of.",
+      "If it needs a tooltip, it needs a better name.",
+      "Empty states are where a product shows its manners.",
+      "Dark mode isn't inverting the colours. I say this with love, and with bug reports.",
+      "Today I moved a button 8 pixels, and support tickets dropped by a third. I have never been so powerful.",
+      "Asked users what they wanted. Then I asked what they did yesterday. Very different answers.",
+      "Error messages should say what happened and what to do next. That's it. That's the whole talk.",
+      "Every settings page is a graveyard of decisions nobody wanted to make.",
+      "Sketching on paper again. No undo, no layers, somehow faster."
+    ]
+  },
+  {
+    "username": "hannahk",
+    "displayName": "Hannah Kowalski",
+    "bio": "Marathon runner, slow but stubborn. 7 down, more to go.",
+    "tweets": [
+      "18 km before work. My legs have filed a complaint.",
+      "Overtaken by a man pushing twins in a pram. He said good morning. He wasn't even out of breath.",
+      "Rest day. I'm terrible at rest day.",
+      "Nobody tells you that marathon training is 40% running and 60% laundry.",
+      "New shoes! I will now talk about them for a week.",
+      "Hill repeats in the rain. Character building. My character is fine, thank you, it can stop now.",
+      "Taper week: too much energy and suddenly every joint feels suspicious.",
+      "The last 2 km are a conversation with yourself. Be kind.",
+      "Race day on Sunday. If you see someone eating a banana with great focus at 7 am, say hi. 🍌"
+    ]
+  },
+  {
+    "username": "yuki_t",
+    "displayName": "Yuki Tanaka",
+    "bio": "Indie game developer. Currently fixing the jump. Always fixing the jump.",
+    "tweets": [
+      "The jump feels right! Nobody touch anything.",
+      "The jump no longer feels right. I touched something.",
+      "Playtester found a way to climb the final boss. It's a feature now.",
+      "Spent all day on a door. Doors are the hardest thing in games.",
+      "Sound effects done. Every footstep in the game is me hitting a cushion with a wooden spoon.",
+      "Wishlist count passed 1,000! I may have cried a little on the train.",
+      "Made the cat pettable. Priorities.",
+      "Cut an entire level today. The game is better, and I'm sad.",
+      "Bug report of the week: \"the fish are too confident\". They're right.",
+      "Demo is out on Friday. Send snacks."
+    ]
+  },
+  {
+    "username": "amelieb",
+    "displayName": "Amélie Bertrand",
+    "bio": "Translator, FR/EN/ES. Collector of words with no equivalent.",
+    "tweets": [
+      "Spanish has \"sobremesa\": staying at the table to talk long after the meal. English has \"can we get the bill?\"",
+      "Four hours on one sentence. It's a pun. It's always a pun.",
+      "A comma can cost a day. Today it cost two.",
+      "Reading the draft aloud to the cat. She left during chapter three, so chapter three needs work.",
+      "\"Just translate it literally\" is how you get a raining of cats and dogs in Marseille.",
+      "Finished the novel! 412 pages, and I will miss everyone in it except the uncle.",
+      "Favourite French word this week: \"dépaysement\". The feeling of not being in your own country.",
+      "My browser has 60 tabs open and 58 of them are dictionaries.",
+      "The author replied to my question with \"what do you think?\". Reader, I had no idea."
+    ]
+  },
+  {
+    "username": "joaopl",
+    "displayName": "João Pedro Lima",
+    "bio": "Music teacher and bad surfer. Porto Alegre.",
+    "tweets": [
+      "A student played the whole piece without stopping today. She looked more surprised than I was. 🎹",
+      "Everyone wants to learn the solo. Nobody wants to learn to count to four.",
+      "Tuned the school piano. It now sounds like a slightly better broken piano.",
+      "Practice slowly. No, slower than that.",
+      "The band rehearsal was loud, chaotic, and out of time. Best hour of the week.",
+      "Fell off the board eleven times. Stood up once. Worth it.",
+      "Teaching rhythm with kitchen pots. The neighbours are learning too.",
+      "Vinyl of the day: something my grandfather bought for the cover and never played.",
+      "End-of-year concert is this Friday, and the drummer has lost his sticks. Again."
+    ]
+  },
+  {
+    "username": "ingridh",
+    "displayName": "Ingrid Halvorsen",
+    "bio": "Architect. I like stairs more than is reasonable.",
+    "tweets": [
+      "A good staircase makes you slow down. A great one makes you go back up.",
+      "Site visit in January. The concrete was cold, the coffee was cold, the client was thrilled.",
+      "The drawing said 90 degrees. The 1890 building said otherwise.",
+      "Every old house has one door that goes nowhere. I ask to see it first.",
+      "We saved the original tiles. All 1,240 of them. By hand. My knees will remember.",
+      "Windows first, walls later.",
+      "Model making day: glue on my fingers, cardboard in my hair, very happy.",
+      "People don't walk where you draw the path. Wait a winter and look at the snow.",
+      "Presented three options, and they chose a fourth one. It was better. Annoying."
+    ]
+  },
+  {
+    "username": "nico_paz",
+    "displayName": "Nicolás Paz",
+    "bio": "Sports journalist. Will find the football angle in anything.",
+    "tweets": [
+      "0-0, no shots on target, 34 fouls. And I would watch it again.",
+      "Press conference summary: the pitch, the wind, the referee, and God.",
+      "My editor cut 300 words, and the piece is better. Don't tell him.",
+      "Third-division football on a Tuesday night with 80 people and a dog. This is the real thing. ⚽",
+      "Interviewed a goalkeeper who paints. He says it's the same job: a lot of waiting, then everything at once.",
+      "The dog was offside.",
+      "Extra time, deadline in 12 minutes, two versions of the story open. One has a happy ending.",
+      "Asked a 90-year-old fan for the best goal she ever saw. She talked for an hour. I used all of it.",
+      "Press box coffee review: hot. That's the whole review.",
+      "Tomás photographed my entire birthday with the lens cap on. Beautiful work. Very dark."
+    ]
+  }
+]
