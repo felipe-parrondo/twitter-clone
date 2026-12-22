@@ -4,6 +4,7 @@ import com.flock.twitter.common.Cursor;
 import com.flock.twitter.common.CursorPage;
 import com.flock.twitter.user.UserService;
 import com.flock.twitter.user.UserSummary;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,10 +16,12 @@ class FollowService {
 
     private final FollowRepository follows;
     private final UserService users;
+    private final ApplicationEventPublisher events;
 
-    FollowService(FollowRepository follows, UserService users) {
+    FollowService(FollowRepository follows, UserService users, ApplicationEventPublisher events) {
         this.follows = follows;
         this.users = users;
+        this.events = events;
     }
 
     @Transactional
@@ -27,12 +30,17 @@ class FollowService {
         if (followeeId == followerId) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You can't follow yourself.");
         }
-        follows.insertIfAbsent(followerId, followeeId);
+        if (follows.insertIfAbsent(followerId, followeeId) == 1) {
+            events.publishEvent(new UserFollowed(followerId, followeeId));
+        }
     }
 
     @Transactional
     void unfollow(long followerId, String username) {
-        follows.delete(followerId, users.idOf(username));
+        long followeeId = users.idOf(username);
+        if (follows.delete(followerId, followeeId) == 1) {
+            events.publishEvent(new UserUnfollowed(followerId, followeeId));
+        }
     }
 
     @Transactional(readOnly = true)
