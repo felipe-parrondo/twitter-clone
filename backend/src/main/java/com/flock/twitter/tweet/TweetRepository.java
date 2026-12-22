@@ -12,7 +12,9 @@ public interface TweetRepository extends JpaRepository<Tweet, Long> {
     /** Everything a tweet on screen needs, so a page of tweets is always a single query. */
     String SELECT_RESPONSE = """
             select new com.flock.twitter.tweet.TweetResponse(
-                t.id, t.content, t.createdAt, author.username, author.displayName)
+                t.id, t.content, t.createdAt, author.username, author.displayName,
+                (select count(*) from TweetLike l where l.tweetId = t.id),
+                exists(select 1 from TweetLike mine where mine.tweetId = t.id and mine.userId = :viewerId))
             from Tweet t join t.author author
             """;
 
@@ -29,5 +31,5 @@ public interface TweetRepository extends JpaRepository<Tweet, Long> {
     List<TweetResponse> findTimeline(long viewerId, Cursor cursor, Limit limit);
 
     @Query(SELECT_RESPONSE + "where author.id = :authorId" + AFTER_CURSOR_NEWEST_FIRST)
-    List<TweetResponse> findByAuthor(long authorId, Cursor cursor, Limit limit);
+    List<TweetResponse> findByAuthor(long authorId, long viewerId, Cursor cursor, Limit limit);
 }

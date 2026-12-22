@@ -24,7 +24,8 @@ class TweetApiTest extends ApiTest {
     @Test
     void createsATweet() {
         assertThat(tweetAs(ada, "  Hello, world  ")).hasStatus(201).bodyJson().isLenientlyEqualTo("""
-                {"content": "Hello, world", "author": {"username": "ada", "displayName": "Ada Lovelace"}}""");
+                {"content": "Hello, world", "author": {"username": "ada", "displayName": "Ada Lovelace"},
+                 "likeCount": 0, "likedByMe": false}""");
         assertThat(storedTweets()).isEqualTo(1);
     }
 

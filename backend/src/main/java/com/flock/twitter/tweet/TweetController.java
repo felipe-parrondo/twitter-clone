@@ -45,7 +45,8 @@ class TweetController {
     }
 
     @GetMapping("/users/{username}/tweets")
-    CursorPage<TweetResponse> byAuthor(@PathVariable String username, @RequestParam(defaultValue = "") Cursor cursor) {
-        return tweetService.byAuthor(username, cursor);
+    CursorPage<TweetResponse> byAuthor(@AuthenticationPrincipal AuthenticatedUser me, @PathVariable String username,
+                                       @RequestParam(defaultValue = "") Cursor cursor) {
+        return tweetService.byAuthor(username, me.id(), cursor);
     }
 }

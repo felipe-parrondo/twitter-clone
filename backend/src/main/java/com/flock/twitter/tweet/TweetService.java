@@ -34,9 +34,9 @@ class TweetService {
     }
 
     @Transactional(readOnly = true)
-    CursorPage<TweetResponse> byAuthor(String username, Cursor cursor) {
+    CursorPage<TweetResponse> byAuthor(String username, long viewerId, Cursor cursor) {
         return CursorPage.of(
-                tweets.findByAuthor(userService.idOf(username), cursor, CursorPage.FETCH_LIMIT),
+                tweets.findByAuthor(userService.idOf(username), viewerId, cursor, CursorPage.FETCH_LIMIT),
                 TweetResponse::position);
     }
 
