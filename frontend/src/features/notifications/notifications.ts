@@ -4,10 +4,12 @@ import { useCursorList } from '@/lib/pages'
 
 export type Notification = {
   id: number
-  type: 'FOLLOW' | 'LIKE'
+  type: 'FOLLOW' | 'LIKE' | 'REPLY'
   createdAt: string
   read: boolean
   actor: { username: string; displayName: string }
+  /** The tweet that was liked, or the reply itself. A follow has none. */
+  tweetId: number | null
   tweetContent: string | null
 }
 
