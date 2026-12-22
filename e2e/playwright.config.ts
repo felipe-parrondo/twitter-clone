@@ -22,6 +22,10 @@ export default defineConfig({
   projects: [
     { name: 'phone', use: devices['Pixel 7'] },
     {
+      name: 'tablet',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 768, height: 1024 } },
+    },
+    {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 800 } },
     },

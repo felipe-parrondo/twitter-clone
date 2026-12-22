@@ -289,7 +289,7 @@ JavaScript count most emoji as two characters while PostgreSQL counts one, so th
 - **API**: unit tests cover validation, cursors and domain rules. Integration tests call every endpoint against a
   real PostgreSQL. An end-to-end test registers, logs out and logs back in over real HTTP.
 - **Web app**: tests use the app as a person would, by labels and roles, with only the network simulated.
-- **Browser**: the main flows run on phone and desktop sizes against the real Docker stack.
+- **Browser**: the main flows run at phone, tablet and desktop sizes against the real Docker stack.
 
 ---
 
