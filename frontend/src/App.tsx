@@ -6,6 +6,7 @@ import { RegisterPage } from '@/features/auth/RegisterPage'
 import { NotificationsPage } from '@/features/notifications/NotificationsPage'
 import { ComposePage } from '@/features/tweets/ComposePage'
 import { HomePage } from '@/features/tweets/HomePage'
+import { ThreadPage } from '@/features/tweets/ThreadPage'
 import { EditProfilePage } from '@/features/users/EditProfilePage'
 import { FollowListPage } from '@/features/users/FollowListPage'
 import { ProfilePage } from '@/features/users/ProfilePage'
@@ -24,6 +25,7 @@ export function App() {
           <Route path="/compose" element={<ComposePage />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
+          <Route path="/t/:id" element={<ThreadPage />} />
           <Route path="/u/:username" element={<ProfilePage />} />
           <Route path="/u/:username/followers" element={<FollowListPage list="followers" />} />
           <Route path="/u/:username/following" element={<FollowListPage list="following" />} />

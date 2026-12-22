@@ -2,18 +2,24 @@ import { type SubmitEvent, useState } from 'react'
 import { Avatar } from '@/components/Avatar'
 import { Button } from '@/components/Button'
 import { useAccount } from '@/features/auth/session'
-import { maxTweetLength, useCreateTweet } from '@/features/tweets/tweets'
+import { maxTweetLength, type Tweet, useCreateTweet } from '@/features/tweets/tweets'
 import { countCharacters } from '@/lib/text'
 
-type TweetComposerProps = { autoFocus?: boolean; onPosted?: () => void }
+type TweetComposerProps = {
+  /** Makes this a reply. */
+  replyingTo?: Tweet
+  autoFocus?: boolean
+  onPosted?: () => void
+}
 
-export function TweetComposer({ autoFocus, onPosted }: TweetComposerProps) {
+export function TweetComposer({ replyingTo, autoFocus, onPosted }: TweetComposerProps) {
   const [content, setContent] = useState('')
   const account = useAccount()
-  const createTweet = useCreateTweet()
+  const createTweet = useCreateTweet(replyingTo)
 
   const length = countCharacters(content.trim())
   const remaining = maxTweetLength - length
+  const prompt = replyingTo ? `Reply to @${replyingTo.author.username}` : 'What’s happening?'
 
   function submit(event: SubmitEvent) {
     event.preventDefault()
@@ -30,8 +36,8 @@ export function TweetComposer({ autoFocus, onPosted }: TweetComposerProps) {
       <Avatar {...account} />
       <div className="flex min-w-0 flex-1 flex-col gap-3">
         <textarea
-          aria-label="What’s happening?"
-          placeholder="What’s happening?"
+          aria-label={prompt}
+          placeholder={prompt}
           rows={2}
           autoFocus={autoFocus}
           value={content}
@@ -52,7 +58,7 @@ export function TweetComposer({ autoFocus, onPosted }: TweetComposerProps) {
             <span className="sr-only"> characters left</span>
           </span>
           <Button type="submit" disabled={length === 0 || remaining < 0 || createTweet.isPending}>
-            Tweet
+            {replyingTo ? 'Reply' : 'Tweet'}
           </Button>
         </div>
       </div>

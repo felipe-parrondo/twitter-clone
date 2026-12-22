@@ -1,4 +1,4 @@
-import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
 import { changeCached } from '@/lib/cache'
 import { changeItems, type Pages, useCursorList } from '@/lib/pages'
@@ -8,9 +8,15 @@ export type Tweet = {
   content: string
   createdAt: string
   author: { username: string; displayName: string }
+  /** The tweet this one answers, or null if it starts a conversation. */
+  replyingTo: { id: number; username: string } | null
   likeCount: number
   likedByMe: boolean
+  replyCount: number
 }
+
+/** A tweet and the conversation above it, starting with the first tweet. */
+export type Thread = { ancestors: Tweet[]; tweet: Tweet }
 
 export const maxTweetLength = 280
 
@@ -18,6 +24,8 @@ export const maxTweetLength = 280
 const tweetsKey = ['tweets'] as const
 export const homeKey = [...tweetsKey, 'home'] as const
 const userKey = (username: string) => [...tweetsKey, 'user', username] as const
+const repliesKey = (tweetId: number) => [...tweetsKey, 'replies', tweetId] as const
+const threadsKey = ['threads'] as const
 
 export function useTimeline() {
   return useCursorList<Tweet>(homeKey, '/api/timeline')
@@ -27,13 +35,28 @@ export function useUserTweets(username: string) {
   return useCursorList<Tweet>(userKey(username), `/api/users/${username}/tweets`)
 }
 
-export function useCreateTweet() {
+export function useReplies(tweetId: number) {
+  return useCursorList<Tweet>(repliesKey(tweetId), `/api/tweets/${tweetId}/replies`)
+}
+
+export function useThread(tweetId: number) {
+  return useQuery({
+    queryKey: [...threadsKey, tweetId],
+    queryFn: () => api<Thread>(`/api/tweets/${tweetId}/thread`),
+  })
+}
+
+/** Posts a tweet, or a reply if there is a tweet to answer. */
+export function useCreateTweet(replyingTo?: Tweet) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (content: string) =>
-      api<Tweet>('/api/tweets', { method: 'POST', body: { content } }),
+      api<Tweet>('/api/tweets', { method: 'POST', body: { content, replyToId: replyingTo?.id } }),
     onSuccess: async (tweet) => {
-      for (const queryKey of [homeKey, userKey(tweet.author.username)]) {
+      if (replyingTo) await changeReplyCount(queryClient, replyingTo.id, 1)
+
+      const list = replyingTo ? repliesKey(replyingTo.id) : homeKey
+      for (const queryKey of [list, userKey(tweet.author.username)]) {
         await changeCached<Pages<Tweet>>(
           queryClient,
           queryKey,
@@ -45,11 +68,14 @@ export function useCreateTweet() {
   })
 }
 
-export function useDeleteTweet() {
+/** Runs onDeleted even if the tweet's own card has left the screen by then. */
+export function useDeleteTweet(onDeleted?: (tweet: Tweet) => void) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (tweet: Tweet) => api(`/api/tweets/${tweet.id}`, { method: 'DELETE' }),
     onSuccess: async (_, deleted) => {
+      onDeleted?.(deleted)
+      if (deleted.replyingTo) await changeReplyCount(queryClient, deleted.replyingTo.id, -1)
       const reload = await changeTweets(queryClient, (tweets) =>
         tweets.filter((tweet) => tweet.id !== deleted.id),
       )
@@ -81,9 +107,28 @@ export function useSetLiked(tweetId: number) {
   })
 }
 
+async function changeReplyCount(queryClient: QueryClient, tweetId: number, difference: number) {
+  const reload = await changeTweets(queryClient, (tweets) =>
+    tweets.map((tweet) =>
+      tweet.id === tweetId ? { ...tweet, replyCount: tweet.replyCount + difference } : tweet,
+    ),
+  )
+  void reload()
+}
+
 /** Changes tweets wherever they are on show. */
-function changeTweets(queryClient: QueryClient, change: (tweets: Tweet[]) => Tweet[]) {
-  return changeCached(queryClient, tweetsKey, changeItems(change))
+async function changeTweets(queryClient: QueryClient, change: (tweets: Tweet[]) => Tweet[]) {
+  const reloadLists = await changeCached(queryClient, tweetsKey, changeItems(change))
+  const reloadThreads = await changeCached<Thread>(
+    queryClient,
+    threadsKey,
+    (thread) =>
+      thread && {
+        ancestors: change(thread.ancestors),
+        tweet: change([thread.tweet])[0] ?? thread.tweet,
+      },
+  )
+  return () => Promise.all([reloadLists(), reloadThreads()])
 }
 
 function prepend(data: Pages<Tweet>, tweet: Tweet): Pages<Tweet> {

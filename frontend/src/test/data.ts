@@ -32,15 +32,17 @@ export function summaryOf(
 
 let nextId = 1
 
-export function tweetBy(author: Tweet['author'], content: string): Tweet {
+export function tweetBy(author: Tweet['author'], content: string, parent?: Tweet): Tweet {
   const { username, displayName } = author
   return {
     id: nextId++,
     content,
     createdAt: '2026-01-15T12:00:00Z',
     author: { username, displayName },
+    replyingTo: parent ? { id: parent.id, username: parent.author.username } : null,
     likeCount: 0,
     likedByMe: false,
+    replyCount: 0,
   }
 }
 
