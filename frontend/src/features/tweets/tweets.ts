@@ -1,5 +1,6 @@
 import { type QueryClient, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import { changeCached } from '@/lib/cache'
 import { changeItems, type Pages, useCursorList } from '@/lib/pages'
 
 export type Tweet = {
@@ -33,9 +34,11 @@ export function useCreateTweet() {
       api<Tweet>('/api/tweets', { method: 'POST', body: { content } }),
     onSuccess: async (tweet) => {
       for (const queryKey of [homeKey, userKey(tweet.author.username)]) {
-        // A request still on its way may have been answered before this tweet existed.
-        await queryClient.cancelQueries({ queryKey })
-        queryClient.setQueryData<Pages<Tweet>>(queryKey, (data) => data && prepend(data, tweet))
+        await changeCached<Pages<Tweet>>(
+          queryClient,
+          queryKey,
+          (data) => data && prepend(data, tweet),
+        )
         void queryClient.invalidateQueries({ queryKey })
       }
     },
@@ -46,8 +49,12 @@ export function useDeleteTweet() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (tweet: Tweet) => api(`/api/tweets/${tweet.id}`, { method: 'DELETE' }),
-    onSuccess: (_, deleted) =>
-      changeTweets(queryClient, (tweets) => tweets.filter((tweet) => tweet.id !== deleted.id)),
+    onSuccess: async (_, deleted) => {
+      const reload = await changeTweets(queryClient, (tweets) =>
+        tweets.filter((tweet) => tweet.id !== deleted.id),
+      )
+      void reload()
+    },
   })
 }
 
@@ -70,13 +77,13 @@ export function useSetLiked(tweetId: number) {
       api(`/api/tweets/${tweetId}/like`, { method: liked ? 'PUT' : 'DELETE' }),
     onMutate: show,
     onError: (_, liked) => show(!liked),
+    onSettled: (_data, _error, _liked, reload) => reload?.(),
   })
 }
 
-/** Changes every loaded list, after stopping refreshes that would bring the old version back. */
-async function changeTweets(queryClient: QueryClient, change: (tweets: Tweet[]) => Tweet[]) {
-  await queryClient.cancelQueries({ queryKey: tweetsKey })
-  queryClient.setQueriesData({ queryKey: tweetsKey }, changeItems(change))
+/** Changes tweets wherever they are on show. */
+function changeTweets(queryClient: QueryClient, change: (tweets: Tweet[]) => Tweet[]) {
+  return changeCached(queryClient, tweetsKey, changeItems(change))
 }
 
 function prepend(data: Pages<Tweet>, tweet: Tweet): Pages<Tweet> {

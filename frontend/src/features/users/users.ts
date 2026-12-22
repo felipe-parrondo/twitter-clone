@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type { Account } from '@/features/auth/session'
 import { homeKey } from '@/features/tweets/tweets'
 import { api } from '@/lib/api'
+import { changeCached } from '@/lib/cache'
 import { changeItems, useCursorList } from '@/lib/pages'
 import { sessionKey } from '@/lib/queryClient'
 
@@ -65,16 +66,21 @@ export function useSetFollowing(username: string) {
   return useMutation({
     mutationFn: (follow: boolean) =>
       api(`/api/users/${username}/follow`, { method: follow ? 'PUT' : 'DELETE' }),
-    onSuccess: (_, followedByMe) => {
+    onSuccess: async (_, followedByMe) => {
       // Change rows where they stand, so that an unfollow can be undone from the same list.
       const change = (users: UserSummary[]) =>
         users.map((user) => (user.username === username ? { ...user, followedByMe } : user))
-      queryClient.setQueriesData({ queryKey: followListsKey }, changeItems(change))
-      queryClient.setQueriesData<UserSummary[]>(
-        { queryKey: searchKey },
+      const reloadLists = await changeCached(queryClient, followListsKey, changeItems(change))
+      const reloadSearch = await changeCached<UserSummary[]>(
+        queryClient,
+        searchKey,
         (users) => users && change(users),
       )
+      void reloadLists()
+      void reloadSearch()
       void queryClient.invalidateQueries({ queryKey: followListsKey, refetchType: 'none' })
+
+      await queryClient.cancelQueries({ queryKey: homeKey })
       void queryClient.invalidateQueries({ queryKey: homeKey })
       return queryClient.invalidateQueries({ queryKey: ['profile'] })
     },

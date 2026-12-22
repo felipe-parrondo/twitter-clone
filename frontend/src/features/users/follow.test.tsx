@@ -92,3 +92,32 @@ it('searches once typing pauses', async () => {
   await user.type(screen.getByLabelText('Search people'), 'zz')
   await waitFor(() => expect(screen.getByText('Nobody found')).toBeInTheDocument())
 })
+
+it('keeps a follow made while newer search results were on their way', async () => {
+  let followed = false
+  let answerSearch = () => {}
+  const answered = new Promise<void>((resolve) => (answerSearch = resolve))
+  let searches = 0
+  server.use(
+    http.get('/api/users', async ({ request }) => {
+      const readBeforeWaiting = [summaryOf(grace, followed)]
+      const isTyped = new URL(request.url).searchParams.get('query') !== ''
+      if (isTyped && searches++ === 0) await answered
+      return HttpResponse.json(readBeforeWaiting)
+    }),
+    http.put('/api/users/grace/follow', () => {
+      followed = true
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const user = renderApp('/search', { as: ada })
+  await screen.findByRole('button', { name: 'Follow @grace' })
+
+  await user.type(screen.getByLabelText('Search people'), 'gra')
+  await waitFor(() => expect(searches).toBe(1))
+  await user.click(screen.getByRole('button', { name: 'Follow @grace' }))
+  await waitFor(() => expect(followed).toBe(true))
+  answerSearch()
+
+  expect(await screen.findByRole('button', { name: 'Unfollow @grace' })).toBeInTheDocument()
+})
