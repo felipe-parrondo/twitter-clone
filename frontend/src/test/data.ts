@@ -39,6 +39,8 @@ export function tweetBy(author: Tweet['author'], content: string): Tweet {
     content,
     createdAt: '2026-01-15T12:00:00Z',
     author: { username, displayName },
+    likeCount: 0,
+    likedByMe: false,
   }
 }
 

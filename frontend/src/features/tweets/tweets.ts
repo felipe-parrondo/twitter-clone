@@ -7,6 +7,8 @@ export type Tweet = {
   content: string
   createdAt: string
   author: { username: string; displayName: string }
+  likeCount: number
+  likedByMe: boolean
 }
 
 export const maxTweetLength = 280
@@ -46,6 +48,32 @@ export function useDeleteTweet() {
         { queryKey: tweetsKey },
         changeItems<Tweet>((tweets) => tweets.filter((tweet) => tweet.id !== deleted.id)),
       ),
+  })
+}
+
+/** Shows the change at once, and takes it back if the API refuses it. */
+export function useSetLiked(tweetId: number) {
+  const queryClient = useQueryClient()
+
+  function show(liked: boolean) {
+    queryClient.setQueriesData(
+      { queryKey: tweetsKey },
+      changeItems<Tweet>((tweets) =>
+        tweets.map((tweet) =>
+          tweet.id === tweetId && tweet.likedByMe !== liked
+            ? { ...tweet, likedByMe: liked, likeCount: tweet.likeCount + (liked ? 1 : -1) }
+            : tweet,
+        ),
+      ),
+    )
+  }
+
+  return useMutation({
+    scope: { id: `like-${tweetId}` }, // quick taps reach the API one at a time, in order
+    mutationFn: (liked: boolean) =>
+      api(`/api/tweets/${tweetId}/like`, { method: liked ? 'PUT' : 'DELETE' }),
+    onMutate: show,
+    onError: (_, liked) => show(!liked),
   })
 }
 

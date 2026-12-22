@@ -1,10 +1,10 @@
-import { Trash2 } from 'lucide-react'
+import { Heart, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Avatar } from '@/components/Avatar'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { useAccount } from '@/features/auth/session'
-import { type Tweet, useDeleteTweet } from '@/features/tweets/tweets'
+import { type Tweet, useDeleteTweet, useSetLiked } from '@/features/tweets/tweets'
 import { formatAge, formatDateTime } from '@/lib/time'
 
 export function TweetCard({ tweet }: { tweet: Tweet }) {
@@ -34,11 +34,37 @@ export function TweetCard({ tweet }: { tweet: Tweet }) {
           </time>
         </div>
         <p className="mt-0.5 wrap-anywhere whitespace-pre-wrap">{tweet.content}</p>
-        <div className="mt-1 -ml-2.5 flex items-center">
+        <div className="mt-1 -ml-2.5 flex items-center gap-4">
+          <LikeButton tweet={tweet} />
           {isMine && <DeleteButton tweet={tweet} />}
         </div>
       </div>
     </article>
+  )
+}
+
+function LikeButton({ tweet }: { tweet: Tweet }) {
+  const setLiked = useSetLiked(tweet.id)
+  const { likedByMe, likeCount } = tweet
+
+  return (
+    <>
+      <button
+        type="button"
+        aria-pressed={likedByMe}
+        aria-label={`Like, ${likeCount} ${likeCount === 1 ? 'like' : 'likes'}`}
+        onClick={() => setLiked.mutate(!likedByMe)}
+        className={`flex h-10 min-w-10 items-center gap-1.5 rounded-full px-2.5 tabular-nums hover:bg-canvas hover:text-like ${likedByMe ? 'text-like' : 'text-muted'}`}
+      >
+        <Heart aria-hidden className={`size-4.5 ${likedByMe ? 'fill-current' : ''}`} />
+        {likeCount}
+      </button>
+      {setLiked.error && (
+        <p role="alert" className="text-sm text-danger">
+          {setLiked.error.message}
+        </p>
+      )}
+    </>
   )
 }
 

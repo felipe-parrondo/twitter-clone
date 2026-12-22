@@ -121,3 +121,43 @@ it('returns to the timeline after writing on the compose page', async () => {
   expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
   expect(await screen.findByText('From my phone')).toBeInTheDocument()
 })
+
+it('likes and unlikes a tweet', async () => {
+  const requests: string[] = []
+  server.use(
+    http.get('/api/timeline', () =>
+      HttpResponse.json(pageOf([{ ...tweetBy(grace, 'Like me'), likeCount: 4 }])),
+    ),
+    http.all('/api/tweets/:id/like', ({ request }) => {
+      requests.push(request.method)
+      return new HttpResponse(null, { status: 204 })
+    }),
+  )
+  const user = renderApp('/', { as: ada })
+
+  await user.click(await screen.findByRole('button', { name: 'Like, 4 likes', pressed: false }))
+  await user.click(await screen.findByRole('button', { name: 'Like, 5 likes', pressed: true }))
+
+  expect(await screen.findByRole('button', { name: 'Like, 4 likes', pressed: false })).toBeVisible()
+  await waitFor(() => expect(requests).toEqual(['PUT', 'DELETE']))
+})
+
+it('shows a like at once, and takes it back if it fails', async () => {
+  let refuse = () => {}
+  const refused = new Promise<void>((resolve) => (refuse = resolve))
+  server.use(
+    http.get('/api/timeline', () => HttpResponse.json(pageOf([tweetBy(grace, 'Going, going')]))),
+    http.put('/api/tweets/:id/like', async () => {
+      await refused
+      return problem(404, 'That tweet no longer exists.')
+    }),
+  )
+  const user = renderApp('/', { as: ada })
+
+  await user.click(await screen.findByRole('button', { name: 'Like, 0 likes' }))
+  expect(screen.getByRole('button', { name: 'Like, 1 like', pressed: true })).toBeInTheDocument()
+
+  refuse()
+  expect(await screen.findByRole('alert')).toHaveTextContent('That tweet no longer exists.')
+  expect(screen.getByRole('button', { name: 'Like, 0 likes', pressed: false })).toBeInTheDocument()
+})
