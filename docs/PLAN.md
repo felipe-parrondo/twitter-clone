@@ -152,12 +152,12 @@ Small commits on `main`, never squashed, each with its own tests and a passing b
 ## 10. Definition of done
 
 - [x] Every item in sections 4 and 5 of the brief works in the browser at 375px, 768px and 1280px
-- [ ] Backend coverage at or above 85%, all suites green locally and in CI
+- [x] Backend coverage at or above 85%, all suites green locally and in CI
 - [x] A fresh clone in an empty folder starts by following the README only, on both paths
 - [x] `mvnw` has LF line endings and its executable bit (a common break when committing from Windows)
 - [x] No secrets in the history; `.env.example` lists every variable
 - [x] README covers all five technical-decision topics, including how AI tools were used
-- [ ] Repository is public, or the evaluators have access, and the code is on `main`
+- [x] Repository is public, or the evaluators have access, and the code is on `main`
 
 ## 11. If time runs short
 
