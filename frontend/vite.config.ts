@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config'
 
 export default defineConfig(({ mode }) => {
   // Both apps and Docker Compose read the same .env file at the repository root.
-  const env = loadEnv(mode, '..', '')
+  const env = loadEnv(mode, fileURLToPath(new URL('..', import.meta.url)), '')
 
   return {
     plugins: [react(), tailwindcss()],
