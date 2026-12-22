@@ -1,13 +1,5 @@
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
-import type { Account } from '@/features/auth/session'
-
-export const ada: Account = {
-  email: 'ada@example.com',
-  username: 'ada',
-  displayName: 'Ada Lovelace',
-  bio: '',
-}
 
 /** An API with nobody logged in. Tests add handlers for what they exercise. */
 export const server = setupServer(

@@ -1,8 +1,9 @@
 import { screen } from '@testing-library/react'
 import { http, HttpResponse } from 'msw'
 import { expect, it } from 'vitest'
+import { ada } from '@/test/data'
 import { renderApp } from '@/test/renderApp'
-import { ada, problem, server } from '@/test/server'
+import { problem, server } from '@/test/server'
 
 it('sends visitors to the login page and logs them in', async () => {
   let request: Request | undefined

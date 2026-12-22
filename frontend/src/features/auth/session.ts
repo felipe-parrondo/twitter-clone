@@ -1,4 +1,5 @@
 import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createContext, useContext } from 'react'
 import { api, ApiError } from '@/lib/api'
 import { sessionKey } from '@/lib/queryClient'
 
@@ -17,11 +18,17 @@ export function useSession() {
   return useQuery({ queryKey: sessionKey, queryFn: fetchSession, staleTime: Infinity })
 }
 
-/** The logged-in account, for components that only render inside a protected route. */
+/**
+ * Set by the route guard. Reading the session query directly would briefly give components null
+ * while someone logs out, before the guard has replaced the page.
+ */
+export const AccountContext = createContext<Account | null>(null)
+
+/** The logged-in account, for components inside a protected route. */
 export function useAccount() {
-  const { data } = useSession()
-  if (!data) throw new Error('useAccount needs a logged-in user')
-  return data
+  const account = useContext(AccountContext)
+  if (!account) throw new Error('useAccount needs a protected route around it')
+  return account
 }
 
 export function useLogIn() {

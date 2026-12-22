@@ -1,16 +1,19 @@
-import { House, LogOut } from 'lucide-react'
+import { House, LogOut, UserRound } from 'lucide-react'
 import { NavLink, Outlet } from 'react-router'
 import { Logo } from '@/components/Logo'
-import { useLogOut } from '@/features/auth/session'
-
-const destinations = [{ to: '/', label: 'Home', icon: House }]
+import { useAccount, useLogOut } from '@/features/auth/session'
 
 /**
  * Phone: top bar, content, bottom tabs. Tablet: a rail of icons beside the content.
  * Desktop: the rail grows labels.
  */
 export function AppShell() {
+  const { username } = useAccount()
   const logOut = useLogOut()
+  const destinations = [
+    { to: '/', label: 'Home', icon: House },
+    { to: `/u/${username}`, label: 'Profile', icon: UserRound },
+  ]
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col sm:flex-row">

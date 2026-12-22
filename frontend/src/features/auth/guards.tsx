@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router'
-import { useSession } from '@/features/auth/session'
+import { AccountContext, useSession } from '@/features/auth/session'
 import { ErrorState, Spinner } from '@/components/states'
 
 export function RequireSession() {
@@ -16,7 +16,11 @@ export function RequireSession() {
     )
   }
   if (!session.data) return <Navigate to="/login" replace state={{ from: location.pathname }} />
-  return <Outlet />
+  return (
+    <AccountContext value={session.data}>
+      <Outlet />
+    </AccountContext>
+  )
 }
 
 /** Login and register. Someone with a session goes to the page they first asked for. */

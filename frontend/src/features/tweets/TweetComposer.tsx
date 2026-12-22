@@ -1,0 +1,61 @@
+import { type SubmitEvent, useState } from 'react'
+import { Avatar } from '@/components/Avatar'
+import { Button } from '@/components/Button'
+import { useAccount } from '@/features/auth/session'
+import { maxTweetLength, useCreateTweet } from '@/features/tweets/tweets'
+import { countCharacters } from '@/lib/text'
+
+type TweetComposerProps = { autoFocus?: boolean; onPosted?: () => void }
+
+export function TweetComposer({ autoFocus, onPosted }: TweetComposerProps) {
+  const [content, setContent] = useState('')
+  const account = useAccount()
+  const createTweet = useCreateTweet()
+
+  const length = countCharacters(content.trim())
+  const remaining = maxTweetLength - length
+
+  function submit(event: SubmitEvent) {
+    event.preventDefault()
+    createTweet.mutate(content, {
+      onSuccess: () => {
+        setContent('')
+        onPosted?.()
+      },
+    })
+  }
+
+  return (
+    <form onSubmit={submit} className="flex gap-3 border-b border-line p-4">
+      <Avatar {...account} />
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        <textarea
+          aria-label="What’s happening?"
+          placeholder="What’s happening?"
+          rows={2}
+          autoFocus={autoFocus}
+          value={content}
+          onChange={(e) => setContent(e.target.value)}
+          className="field-sizing-content max-h-72 min-h-14 w-full resize-none bg-transparent py-1.5 text-lg outline-none placeholder:text-muted"
+        />
+        {createTweet.error && (
+          <p role="alert" className="text-sm font-medium text-danger">
+            {createTweet.error.message}
+          </p>
+        )}
+        <div className="flex items-center justify-end gap-4">
+          <span
+            aria-live={remaining <= 20 ? 'polite' : 'off'}
+            className={`text-sm tabular-nums ${remaining < 0 ? 'font-bold text-danger' : 'text-muted'}`}
+          >
+            {remaining}
+            <span className="sr-only"> characters left</span>
+          </span>
+          <Button type="submit" disabled={length === 0 || remaining < 0 || createTweet.isPending}>
+            Tweet
+          </Button>
+        </div>
+      </div>
+    </form>
+  )
+}
