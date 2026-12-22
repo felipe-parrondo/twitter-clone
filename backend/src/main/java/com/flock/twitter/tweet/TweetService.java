@@ -1,5 +1,7 @@
 package com.flock.twitter.tweet;
 
+import com.flock.twitter.common.Cursor;
+import com.flock.twitter.common.CursorPage;
 import com.flock.twitter.common.NotFoundException;
 import com.flock.twitter.user.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
@@ -20,6 +22,15 @@ class TweetService {
     @Transactional
     TweetResponse create(long authorId, CreateTweetRequest request) {
         return TweetResponse.ofNew(tweets.save(new Tweet(users.getReferenceById(authorId), request.content())));
+    }
+
+    @Transactional(readOnly = true)
+    CursorPage<TweetResponse> byAuthor(String username, Cursor cursor) {
+        if (!users.existsByUsername(username)) {
+            throw new NotFoundException("Nobody uses that username.");
+        }
+        return CursorPage.of(
+                tweets.findByAuthor(username, cursor, CursorPage.FETCH_LIMIT), TweetResponse::position);
     }
 
     @Transactional

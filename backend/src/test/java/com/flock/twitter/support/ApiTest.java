@@ -22,7 +22,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@Import({TestcontainersConfiguration.class, Accounts.class})
+@Import({TestcontainersConfiguration.class, Accounts.class, Tweets.class})
 public abstract class ApiTest {
 
     @Autowired
@@ -33,6 +33,9 @@ public abstract class ApiTest {
 
     @Autowired
     protected Accounts accounts;
+
+    @Autowired
+    protected Tweets tweets;
 
     @BeforeEach
     void emptyTables() {
