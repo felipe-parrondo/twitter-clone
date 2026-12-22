@@ -3,9 +3,12 @@ import { AppShell } from '@/components/AppShell'
 import { RequireSession, RequireVisitor } from '@/features/auth/guards'
 import { LoginPage } from '@/features/auth/LoginPage'
 import { RegisterPage } from '@/features/auth/RegisterPage'
+import { ComposePage } from '@/features/tweets/ComposePage'
 import { HomePage } from '@/features/tweets/HomePage'
 import { EditProfilePage } from '@/features/users/EditProfilePage'
+import { FollowListPage } from '@/features/users/FollowListPage'
 import { ProfilePage } from '@/features/users/ProfilePage'
+import { SearchPage } from '@/features/users/SearchPage'
 
 export function App() {
   return (
@@ -17,7 +20,11 @@ export function App() {
       <Route element={<RequireSession />}>
         <Route element={<AppShell />}>
           <Route index element={<HomePage />} />
+          <Route path="/compose" element={<ComposePage />} />
+          <Route path="/search" element={<SearchPage />} />
           <Route path="/u/:username" element={<ProfilePage />} />
+          <Route path="/u/:username/followers" element={<FollowListPage list="followers" />} />
+          <Route path="/u/:username/following" element={<FollowListPage list="following" />} />
           <Route path="/settings/profile" element={<EditProfilePage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

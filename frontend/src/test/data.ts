@@ -1,6 +1,6 @@
 import type { Account } from '@/features/auth/session'
 import type { Tweet } from '@/features/tweets/tweets'
-import type { Profile } from '@/features/users/users'
+import type { Profile, UserSummary } from '@/features/users/users'
 
 export const ada: Account = {
   email: 'ada@example.com',
@@ -20,6 +20,14 @@ export function profileOf(user: { username: string; displayName: string }): Prof
     followingCount: 0,
     followedByMe: false,
   }
+}
+
+export function summaryOf(
+  user: { username: string; displayName: string },
+  followedByMe = false,
+): UserSummary {
+  const { username, displayName } = user
+  return { username, displayName, bio: '', followedByMe }
 }
 
 let nextId = 1

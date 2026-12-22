@@ -12,9 +12,10 @@ beforeEach(() => {
   )
 })
 
-it('posts a tweet and clears the composer', async () => {
+it('posts a tweet, clears the composer and shows it on the timeline', async () => {
   let body: unknown
   server.use(
+    http.get('/api/timeline', () => HttpResponse.json(pageOf([tweetBy(grace, 'Earlier')]))),
     http.post('/api/tweets', async ({ request }) => {
       body = await request.json()
       return HttpResponse.json(tweetBy(ada, 'Hello, world'), { status: 201 })
@@ -24,12 +25,16 @@ it('posts a tweet and clears the composer', async () => {
   const composer = await screen.findByLabelText('What’s happening?')
   const button = screen.getByRole('button', { name: 'Tweet' })
   expect(button).toBeDisabled()
+  await screen.findByText('Earlier')
 
   await user.type(composer, 'Hello, world')
   await user.click(button)
 
   await waitFor(() => expect(composer).toHaveValue(''))
   expect(body).toEqual({ content: 'Hello, world' })
+  const tweets = screen.getAllByRole('article')
+  expect(tweets[0]).toHaveTextContent('Hello, world')
+  expect(tweets[1]).toHaveTextContent('Earlier')
 })
 
 it('counts emoji once and blocks tweets over 280 characters', async () => {
@@ -91,4 +96,28 @@ it('offers no delete button on other people’s tweets', async () => {
 
   expect(await screen.findByText('Mine')).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Delete tweet' })).not.toBeInTheDocument()
+})
+
+it('points someone with an empty timeline to people they can follow', async () => {
+  const user = renderApp('/', { as: ada })
+
+  await user.click(await screen.findByRole('link', { name: 'Find people' }))
+
+  expect(await screen.findByRole('heading', { name: 'Search' })).toBeInTheDocument()
+})
+
+it('returns to the timeline after writing on the compose page', async () => {
+  server.use(
+    http.post('/api/tweets', () =>
+      HttpResponse.json(tweetBy(ada, 'From my phone'), { status: 201 }),
+    ),
+  )
+  const user = renderApp('/', { as: ada })
+
+  await user.click(await screen.findByRole('link', { name: 'Write a tweet' }))
+  await user.type(screen.getByLabelText('What’s happening?'), 'From my phone')
+  await user.click(screen.getByRole('button', { name: 'Tweet' }))
+
+  expect(await screen.findByRole('heading', { name: 'Home' })).toBeInTheDocument()
+  expect(await screen.findByText('From my phone')).toBeInTheDocument()
 })

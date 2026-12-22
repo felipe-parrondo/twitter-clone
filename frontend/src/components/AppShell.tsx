@@ -1,17 +1,21 @@
-import { House, LogOut, UserRound } from 'lucide-react'
-import { NavLink, Outlet } from 'react-router'
+import { House, LogOut, PenLine, Search, UserRound } from 'lucide-react'
+import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { Logo } from '@/components/Logo'
 import { useAccount, useLogOut } from '@/features/auth/session'
+import { SuggestionsColumn } from '@/features/users/SuggestionsColumn'
 
 /**
  * Phone: top bar, content, bottom tabs. Tablet: a rail of icons beside the content.
- * Desktop: the rail grows labels.
+ * Desktop: the rail grows labels, and
+ * suggestions appear on the right.
  */
 export function AppShell() {
   const { username } = useAccount()
   const logOut = useLogOut()
+  const { pathname } = useLocation()
   const destinations = [
     { to: '/', label: 'Home', icon: House },
+    { to: '/search', label: 'Search', icon: Search },
     { to: `/u/${username}`, label: 'Profile', icon: UserRound },
   ]
 
@@ -55,6 +59,16 @@ export function AppShell() {
       <main className="min-w-0 flex-1 border-line bg-surface pb-20 sm:max-w-2xl sm:border-r sm:pb-0">
         <Outlet />
       </main>
+      {pathname !== '/search' && <SuggestionsColumn />}
+      {pathname === '/' && (
+        <Link
+          to="/compose"
+          aria-label="Write a tweet"
+          className="fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-20 grid size-14 place-items-center rounded-full bg-accent text-on-accent shadow-lg sm:hidden"
+        >
+          <PenLine aria-hidden className="size-6" />
+        </Link>
+      )}
     </div>
   )
 }

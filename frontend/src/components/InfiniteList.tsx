@@ -1,11 +1,11 @@
-import type { InfiniteData, UseInfiniteQueryResult } from '@tanstack/react-query'
+import type { UseInfiniteQueryResult } from '@tanstack/react-query'
 import { Fragment, type ReactNode, useEffect, useRef } from 'react'
 import { Button } from '@/components/Button'
 import { ErrorState, Spinner } from '@/components/states'
-import type { Page } from '@/lib/pages'
+import type { Pages } from '@/lib/pages'
 
 type InfiniteListProps<T> = {
-  query: UseInfiniteQueryResult<InfiniteData<Page<T>>>
+  query: UseInfiniteQueryResult<Pages<T>>
   getKey: (item: T) => string | number
   renderItem: (item: T) => ReactNode
   empty: ReactNode
