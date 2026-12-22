@@ -1,16 +1,20 @@
 package com.flock.twitter.support;
 
+import com.flock.twitter.auth.AuthenticatedUser;
+import com.flock.twitter.user.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 /**
  * Runs the whole application against a real PostgreSQL, starting each test with empty tables.
@@ -18,7 +22,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @AutoConfigureMockMvc
-@Import(TestcontainersConfiguration.class)
+@Import({TestcontainersConfiguration.class, Accounts.class})
 public abstract class ApiTest {
 
     @Autowired
@@ -27,12 +31,29 @@ public abstract class ApiTest {
     @Autowired
     protected JdbcTemplate jdbc;
 
+    @Autowired
+    protected Accounts accounts;
+
     @BeforeEach
     void emptyTables() {
         jdbc.execute("truncate table users, spring_session cascade");
     }
 
-    protected MvcTestResult post(String path, String json) {
-        return mvc.post().uri(path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json).exchange();
+    /** Sends a request without logging in. */
+    protected MvcTestResult send(HttpMethod method, String path, String json) {
+        return request(method, path, json).exchange();
+    }
+
+    /** Sends a request as the given user, skipping the login itself. */
+    protected MvcTestResult sendAs(User sender, HttpMethod method, String path, String json) {
+        return request(method, path, json).with(user(new AuthenticatedUser(sender))).exchange();
+    }
+
+    protected MvcTestResult getAs(User sender, String path) {
+        return sendAs(sender, HttpMethod.GET, path, "");
+    }
+
+    private MockMvcTester.MockMvcRequestBuilder request(HttpMethod method, String path, String json) {
+        return mvc.method(method).uri(path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json);
     }
 }
