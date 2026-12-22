@@ -1,0 +1,57 @@
+import { House, LogOut } from 'lucide-react'
+import { NavLink, Outlet } from 'react-router'
+import { Logo } from '@/components/Logo'
+import { useLogOut } from '@/features/auth/session'
+
+const destinations = [{ to: '/', label: 'Home', icon: House }]
+
+/**
+ * Phone: top bar, content, bottom tabs. Tablet: a rail of icons beside the content.
+ * Desktop: the rail grows labels.
+ */
+export function AppShell() {
+  const logOut = useLogOut()
+
+  return (
+    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col sm:flex-row">
+      <header className="flex items-center justify-between border-b border-line bg-surface px-4 py-2 sm:sticky sm:top-0 sm:h-dvh sm:flex-col sm:border-r sm:border-b-0 sm:px-3 sm:py-4 lg:w-60 lg:items-stretch lg:px-4">
+        <div className="flex flex-col gap-6">
+          <NavLink to="/" className="flex items-center gap-3 lg:px-3">
+            <Logo />
+            <span className="text-xl font-extrabold tracking-tight sm:sr-only lg:not-sr-only">
+              Chirp
+            </span>
+          </NavLink>
+          <nav
+            aria-label="Main"
+            className="fixed inset-x-0 bottom-0 z-20 flex justify-around border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] sm:static sm:flex-col sm:gap-1 sm:border-0 sm:p-0"
+          >
+            {destinations.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === '/'}
+                className="flex min-h-14 flex-1 items-center justify-center gap-4 font-semibold text-muted hover:text-ink aria-[current=page]:text-accent sm:min-h-12 sm:min-w-12 sm:flex-none sm:rounded-full sm:hover:bg-canvas lg:justify-start lg:px-3"
+              >
+                <Icon aria-hidden className="size-6" />
+                <span className="sr-only lg:not-sr-only">{label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+        <button
+          type="button"
+          onClick={() => logOut.mutate()}
+          disabled={logOut.isPending}
+          className="flex min-h-11 min-w-11 items-center justify-center gap-4 rounded-full font-semibold text-muted hover:bg-canvas hover:text-ink lg:justify-start lg:px-3"
+        >
+          <LogOut aria-hidden className="size-5" />
+          <span className="sr-only lg:not-sr-only">Log out</span>
+        </button>
+      </header>
+      <main className="min-w-0 flex-1 border-line bg-surface pb-20 sm:max-w-2xl sm:border-r sm:pb-0">
+        <Outlet />
+      </main>
+    </div>
+  )
+}

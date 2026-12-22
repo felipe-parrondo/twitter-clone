@@ -1,1 +1,62 @@
+@import '@fontsource-variable/figtree';
 @import 'tailwindcss';
+
+:root {
+  color-scheme: light dark;
+  --canvas: #f4f7f6;
+  --surface: #ffffff;
+  --line: #dde5e2;
+  --ink: #12201c;
+  --muted: #586863;
+  --accent: #0f766e;
+  --accent-strong: #115e59;
+  --accent-soft: #ddf1ee;
+  --on-accent: #ffffff;
+  --danger: #b42318;
+  --like: #c11f5b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0c1311;
+    --surface: #131c19;
+    --line: #27332f;
+    --ink: #e8efec;
+    --muted: #97a8a2;
+    --accent: #2dc7b4;
+    --accent-strong: #5adbcb;
+    --accent-soft: #17332f;
+    --on-accent: #05201c;
+    --danger: #ff8a7a;
+    --like: #ff7aa8;
+  }
+}
+
+@theme inline {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-like: var(--like);
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+}
