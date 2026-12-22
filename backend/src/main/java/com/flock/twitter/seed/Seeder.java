@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Fills an empty database with people who tweet, follow and like each other. The random numbers are
+ * Fills an empty database with people who tweet, talk, follow and like each other. The random numbers are
  * always the same, so everyone who runs it sees the same community.
  */
 @Component
@@ -35,13 +35,16 @@ class Seeder {
     private final PasswordEncoder passwordEncoder;
     private final JsonMapper json;
     private final Resource peopleFile;
+    private final Resource conversationsFile;
 
     Seeder(JdbcTemplate jdbc, PasswordEncoder passwordEncoder, JsonMapper json,
-           @Value("classpath:seed/people.json") Resource peopleFile) {
+           @Value("classpath:seed/people.json") Resource peopleFile,
+           @Value("classpath:seed/conversations.json") Resource conversationsFile) {
         this.jdbc = jdbc;
         this.passwordEncoder = passwordEncoder;
         this.json = json;
         this.peopleFile = peopleFile;
+        this.conversationsFile = conversationsFile;
     }
 
     /** Returns false, and changes nothing, if anyone has an account already. */
@@ -52,20 +55,21 @@ class Seeder {
         }
         Random random = new Random(2026);
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        List<Person> people = readPeople();
+        List<Person> people = read(peopleFile, new TypeReference<>() {
+        });
 
         List<Long> userIds = createUsers(people, now, random);
         List<SeededTweet> tweets = createTweets(people, userIds, now, random);
         createFollows(userIds, now, random);
         createLikes(userIds, tweets, now, random);
+        createLikes(userIds, createConversations(tweets, now, random), now, random);
         createNotifications();
         return true;
     }
 
-    private List<Person> readPeople() {
-        try (InputStream input = peopleFile.getInputStream()) {
-            return json.readValue(input, new TypeReference<>() {
-            });
+    private <T> T read(Resource file, TypeReference<T> type) {
+        try (InputStream input = file.getInputStream()) {
+            return json.readValue(input, type);
         } catch (IOException ex) {
             throw new IllegalStateException("Could not read the seed data", ex);
         }
@@ -91,10 +95,37 @@ class Seeder {
                 long id = jdbc.queryForObject(
                         "insert into tweets (author_id, content, created_at) values (?, ?, ?) returning id",
                         Long.class, userIds.get(i), contents.get(j), Timestamp.from(times.get(j)));
-                tweets.add(new SeededTweet(id, times.get(j)));
+                tweets.add(new SeededTweet(id, contents.get(j), times.get(j)));
             }
         }
         return tweets;
+    }
+
+    private List<SeededTweet> createConversations(List<SeededTweet> tweets, Instant now, Random random) {
+        List<SeededTweet> created = new ArrayList<>();
+        for (Conversation conversation : read(conversationsFile, new TypeReference<List<Conversation>>() {
+        })) {
+            SeededTweet start = tweets.stream()
+                    .filter(tweet -> tweet.content().startsWith(conversation.tweet())).findFirst().orElseThrow();
+            createReplies(start, conversation.replies(), now, random, created);
+        }
+        return created;
+    }
+
+    private void createReplies(SeededTweet parent, List<Reply> replies, Instant now, Random random,
+                               List<SeededTweet> created) {
+        for (Reply reply : replies) {
+            // Within the hour, and early enough to leave time for replies to this one.
+            long latest = Math.min(3600, Duration.between(parent.createdAt(), now).toSeconds() / 2);
+            Instant repliedAt = parent.createdAt().plusSeconds(random.nextLong(1, latest));
+            long id = jdbc.queryForObject("""
+                            insert into tweets (author_id, parent_id, content, created_at)
+                            select id, ?, ?, ? from users where username = ? returning id""", Long.class,
+                    parent.id(), reply.text(), Timestamp.from(repliedAt), reply.from());
+            SeededTweet tweet = new SeededTweet(id, reply.text(), repliedAt);
+            created.add(tweet);
+            createReplies(tweet, reply.replies(), now, random, created);
+        }
     }
 
     private void createFollows(List<Long> userIds, Instant now, Random random) {
@@ -138,6 +169,10 @@ class Seeder {
                     select t.author_id, l.user_id, 'LIKE', t.id, l.created_at
                     from likes l join tweets t on t.id = l.tweet_id
                     where t.author_id <> l.user_id
+                    union all
+                    select parent.author_id, reply.author_id, 'REPLY', reply.id, reply.created_at
+                    from tweets reply join tweets parent on parent.id = reply.parent_id
+                    where parent.author_id <> reply.author_id
                 ) as actions
                 order by created_at
                 """);
@@ -146,6 +181,17 @@ class Seeder {
     private record Person(String username, String displayName, String bio, List<String> tweets) {
     }
 
-    private record SeededTweet(long id, Instant createdAt) {
+    /** Replies to the seeded tweet that starts with the given words. */
+    private record Conversation(String tweet, List<Reply> replies) {
+    }
+
+    private record Reply(String from, String text, List<Reply> replies) {
+
+        private Reply {
+            replies = replies == null ? List.of() : replies;
+        }
+    }
+
+    private record SeededTweet(long id, String content, Instant createdAt) {
     }
 }

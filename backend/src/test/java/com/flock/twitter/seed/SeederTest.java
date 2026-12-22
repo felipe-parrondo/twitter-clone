@@ -24,6 +24,9 @@ class SeederTest extends ApiTest {
         assertThat(count("likes l join tweets t on t.id = l.tweet_id where l.created_at < t.created_at"))
                 .as("likes older than their tweet").isZero();
         assertThat(count("tweets where created_at > now()")).as("tweets from the future").isZero();
+        assertThat(count("tweets where parent_id is not null")).as("replies").isGreaterThan(20);
+        assertThat(count("tweets r join tweets p on p.id = r.parent_id where r.created_at < p.created_at"))
+                .as("replies older than what they answer").isZero();
         assertThat(count("notifications where read_at is null")).isPositive();
     }
 

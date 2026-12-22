@@ -1,0 +1,179 @@
+[
+  {
+    "tweet": "I left the lens cap on",
+    "replies": [
+      {
+        "from": "nico_paz",
+        "text": "Best photos of me ever taken.",
+        "replies": [
+          {
+            "from": "tomasr",
+            "text": "You do look mysterious in them.",
+            "replies": [
+              {
+                "from": "nico_paz",
+                "text": "Framing the third one."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "from": "sofiaq",
+        "text": "Very strong use of negative space."
+      }
+    ]
+  },
+  {
+    "tweet": "My favourite chart type",
+    "replies": [
+      {
+        "from": "danokafor",
+        "text": "No fight here. Sorted bars, direct labels, home by five."
+      },
+      {
+        "from": "hannahk",
+        "text": "My race splits look terrible in every chart type.",
+        "replies": [
+          {
+            "from": "priya_n",
+            "text": "Plot the trend, not the splits. You're getting faster."
+          }
+        ]
+      },
+      {
+        "from": "lucia",
+        "text": "Pie chart. (I just wanted to see what happens.)",
+        "replies": [
+          {
+            "from": "priya_n",
+            "text": "Blocked. Reported. Unfollowed."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tweet": "The jump no longer feels right",
+    "replies": [
+      {
+        "from": "lucia",
+        "text": "Have you tried explaining it to the duck?",
+        "replies": [
+          {
+            "from": "yuki_t",
+            "text": "The duck says it's a floating point problem."
+          }
+        ]
+      },
+      {
+        "from": "amelieb",
+        "text": "There should be a word for this.",
+        "replies": [
+          {
+            "from": "yuki_t",
+            "text": "There is. It's \"Tuesday\"."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tweet": "A customer asked if the bread",
+    "replies": [
+      {
+        "from": "ingridh",
+        "text": "Bread sings?",
+        "replies": [
+          {
+            "from": "marcowe",
+            "text": "The crust crackles as it cools. Come by tomorrow and put your ear to one."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tweet": "Spanish has \"sobremesa\"",
+    "replies": [
+      {
+        "from": "lucia",
+        "text": "Last Sunday lunch was at one. We got up from the table at eight."
+      },
+      {
+        "from": "joaopl",
+        "text": "In Portuguese \"sobremesa\" is dessert. We have our priorities.",
+        "replies": [
+          {
+            "from": "amelieb",
+            "text": "My new favourite false friend. Thank you."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tweet": "Rubber duck debugging",
+    "replies": [
+      {
+        "from": "marcowe",
+        "text": "Bring peas, not bread. I say this as a baker.",
+        "replies": [
+          {
+            "from": "lucia",
+            "text": "Noted. The duck will be thrilled."
+          }
+        ]
+      },
+      {
+        "from": "joaopl",
+        "text": "Does it work for rhythm too? Asking for a drummer."
+      }
+    ]
+  },
+  {
+    "tweet": "People don't walk where you draw",
+    "replies": [
+      {
+        "from": "danokafor",
+        "text": "The best usability test ever described.",
+        "replies": [
+          {
+            "from": "ingridh",
+            "text": "And it only costs you one winter."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tweet": "The dog was offside",
+    "replies": [
+      {
+        "from": "joaopl",
+        "text": "Did they check it on video?",
+        "replies": [
+          {
+            "from": "nico_paz",
+            "text": "He ate the monitor."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "tweet": "Overtaken by a man pushing twins",
+    "replies": [
+      {
+        "from": "sofiaq",
+        "text": "In fairness, he had a team.",
+        "replies": [
+          {
+            "from": "hannahk",
+            "text": "Both asleep. True professionals."
+          }
+        ]
+      }
+    ]
+  }
+]
