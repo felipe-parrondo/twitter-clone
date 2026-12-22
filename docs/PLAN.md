@@ -18,8 +18,8 @@ React single-page app, Spring Boot REST API, PostgreSQL. One repository, two app
 ## 2. Repository layout
 
 ```
-backend/    src/main/java/.../{auth,user,tweet,follow,like,notification,seed,common}
-frontend/   src/{features/{auth,tweets,users,notifications},components,lib,test}
+backend/    src/main/java/.../{auth,user,tweet,follow,like,notification,live,seed,common}
+frontend/   src/{features/{auth,tweets,users,notifications,live},components,lib,test}
 e2e/        Playwright
 docker-compose.yml   .env.example   README.md   CLAUDE.md   .github/workflows/ci.yml
 ```
@@ -32,7 +32,8 @@ Entities never leave the service layer. Errors use `ProblemDetail`, with a field
 | Table | Columns | Constraints and indexes |
 |---|---|---|
 | `users` | id, email, username, display_name, bio, password_hash, created_at | email and username stored lower-case, checked and unique; bio up to 160 |
-| `tweets` | id, author_id, content, created_at | content up to 280; index `(author_id, created_at desc, id desc)` |
+| `tweets` | id, author_id, parent_id (nullable), content, image_width, image_height, created_at | content up to 280, and either text or an image; index `(author_id, created_at desc, id desc)`; replies are deleted with their parent |
+| `tweet_images` | tweet_id, jpeg | one per tweet at most; deleted with the tweet |
 | `follows` | follower_id, followee_id, created_at | primary key on the pair; check that they differ; index `(followee_id)` |
 | `likes` | user_id, tweet_id, created_at | primary key on the pair; index `(tweet_id)`; cascades when the tweet is deleted |
 | `notifications` | id, recipient_id, actor_id, type, tweet_id (nullable), created_at, read_at | unique `(recipient, actor, type, tweet)` with `NULLS NOT DISTINCT` |
@@ -68,9 +69,17 @@ counts as two in Java and JavaScript but one in the database.
 **Search:** case-insensitive match on username or display name, with `%` and `_` escaped. A blank search lists
 people, so a new user has someone to follow.
 
-**Notifications (bonus):** new follower and new like. None for your own actions. Undoing the action removes the
-notification, so toggling cannot spam anyone. Opening the page marks what it shows as read. The badge polls every 30
-seconds. Follow and like publish an application event, so neither depends on the notification code.
+**Notifications (bonus):** new follower, like and reply. None for your own actions. Undoing the action removes the
+notification, so toggling cannot spam anyone. Opening the page marks what it shows as read. Follow, like and reply
+publish an application event, so none of them depends on the notification code.
+
+**Replies (bonus):** a tweet with a parent. They appear on the parent's page and on profiles, not in the timeline.
+
+**Images (bonus):** made smaller in the browser, then decoded and encoded again as JPEG by the API, which removes
+metadata. Stored in PostgreSQL, apart from the tweets.
+
+**Live updates (bonus):** server-sent events that say what changed, never the content. New tweets wait behind a
+button.
 
 ## 5. API
 
@@ -82,14 +91,16 @@ seconds. Follow and like publish an application event, so neither depends on the
 | `GET /api/users/{username}/tweets`, `/followers`, `/following` | Profile lists, paginated |
 | `PUT`, `DELETE /api/users/{username}/follow` | Follow, unfollow |
 | `GET /api/timeline?cursor=` | Home timeline |
-| `POST /api/tweets`; `DELETE /api/tweets/{id}` | Create, delete |
+| `POST /api/tweets` (a form); `DELETE /api/tweets/{id}` | Create a tweet or reply, delete |
+| `GET /api/tweets/{id}/thread`, `/replies`, `/image` | A conversation, its replies (paginated), an image |
 | `PUT`, `DELETE /api/tweets/{id}/like` | Like, unlike |
 | `GET /api/notifications`, `/unread-count`; `POST /api/notifications/read` | Notifications |
+| `GET /api/events` | Live updates, as a stream |
 
 ## 6. Screens
 
-`/login`, `/register`, `/` (timeline and composer), `/compose` (phones), `/search`, `/notifications`, `/u/:username`,
-`/u/:username/followers`, `/u/:username/following`, `/settings/profile`.
+`/login`, `/register`, `/` (timeline and composer), `/compose` (phones), `/t/:id` (conversation), `/search`,
+`/notifications`, `/u/:username`, `/u/:username/followers`, `/u/:username/following`, `/settings/profile`.
 
 - Under 640px: one column, bottom navigation, floating compose button.
 - 640 to 1024px: icon rail and content column.
@@ -140,6 +151,7 @@ Small commits on `main`, never squashed, each with its own tests and a passing b
 23. `feat: run the full stack with Docker Compose`
 24. `fix` and `polish` commits from manual review
 25. `docs: add runbook and technical decisions`
+26. Once the required features are checked: replies, then images, then live updates, each as `feat(api)` and `feat(web)`
 
 ## 9. Seed and runbook
 
@@ -164,4 +176,4 @@ Small commits on `main`, never squashed, each with its own tests and a passing b
 Cut in this order: notifications, then the right-hand desktop column, then the extra Playwright flows beyond
 authentication. Do not cut required features, coverage, or the fresh-clone check.
 
-Once everything in section 10 is done, the next bonus to add is live updates over server-sent events.
+Replies, images and live updates start only once everything in section 10 is done.

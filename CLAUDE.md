@@ -19,7 +19,7 @@ API tests start their own PostgreSQL through Testcontainers, so Docker must be r
 Never squash. The build passes at every commit.
 
 **API**
-- Package by feature: `auth`, `user`, `tweet`, `follow`, `like`, `notification`, `common`.
+- Package by feature: `auth`, `user`, `tweet`, `follow`, `like`, `notification`, `live`, `seed`, `common`.
 - Controllers translate HTTP and nothing else. Services hold rules and transactions. Entities do not leave services.
 - Requests and responses are records. Normalise input in the record's compact constructor, then validate with annotations.
 - Errors are `ProblemDetail`. Validation and conflict errors carry an `errors` map of field to message.

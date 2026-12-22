@@ -2,14 +2,14 @@
 
 A Twitter clone: a Spring Boot REST API, a React web app and PostgreSQL.
 
-People register, write tweets of up to 280 characters, follow each other, like tweets, search for people, and
-get notified about new followers and likes. The layout is designed for phones first and grows to tablet and
-desktop.
+People register, write tweets of up to 280 characters with or without an image, reply to each other, follow,
+like, and search for people. New tweets and notifications arrive live. The layout is designed for phones first
+and grows to tablet and desktop.
 
 <p>
   <img src="docs/desktop.png" alt="The timeline on a desktop screen" height="380">
   <img src="docs/phone.png" alt="The timeline on a phone" height="380">
-  <img src="docs/phone-profile.png" alt="A profile on a phone" height="380">
+  <img src="docs/phone-conversation.png" alt="A conversation on a phone" height="380">
 </p>
 
 - [Runbook](#runbook)
@@ -128,8 +128,8 @@ Open **<http://localhost:5173>**. The web app reloads when you edit it. Restart 
 | `lucia@chirp.test` | `chirp-demo-2026` |
 
 Eleven more accounts share that password, such as `tomasr@chirp.test`, `priya_n@chirp.test` and
-`yuki_t@chirp.test`. The email is always the username followed by `@chirp.test`. To see notifications arrive,
-log in as two people in two browsers.
+`yuki_t@chirp.test`. The email is always the username followed by `@chirp.test`. To see tweets and
+notifications arrive live, log in as two people in two browsers.
 
 ### Run the tests
 
@@ -215,8 +215,8 @@ has the default shown here, which is also its value in [.env.example](.env.examp
 ### How the code is organised
 
 ```
-backend/    API, packaged by feature: auth, user, tweet, follow, like, notification, seed, common
-frontend/   Web app, by feature: auth, tweets, users, notifications, plus shared components and lib
+backend/    API, packaged by feature: auth, user, tweet, follow, like, notification, live, seed, common
+frontend/   Web app, by feature: auth, tweets, users, notifications, live, plus shared components and lib
 e2e/        Browser tests
 docs/       Implementation plan and screenshots
 ```
@@ -271,23 +271,49 @@ JavaScript count most emoji as two characters while PostgreSQL counts one, so th
 
 ### Bonus features
 
-**Docker**: one command starts the whole stack, including sample data.
+All five are built. **Docker** starts the whole stack with one command, including sample data. The other four
+needed more decisions.
 
-**Notifications** were left open in the brief. These are the choices made:
+**Replies**
 
-- You are notified about new followers and new likes, never about your own actions.
+- A reply is a tweet with a parent, so it can be liked, deleted and answered like any other.
+- Each tweet has a page with the conversation that led to it above and the replies to it below. One recursive
+  query finds the tweets above, up to 50 of them.
+- The home timeline leaves replies out, because they make little sense on their own. Profiles show them, with a
+  note of who is being answered.
+- Deleting a tweet deletes the replies below it. The app says so before you confirm.
+
+**Images**
+
+- The browser makes photos smaller before sending them, so a 5 MB photo does not travel over a phone connection.
+- The API does not trust that. It checks the type, the file size and the dimensions, then decodes the image and
+  encodes it again. Only the pixels survive, not the location that phones store in photos.
+- Images are stored in PostgreSQL, in their own table. Backups and deletes then cover them with no extra service
+  to run. At scale they belong in object storage.
+
+**Live updates**
+
+- They use server-sent events rather than WebSockets, because news only flows one way. It is plain HTTP, it uses
+  the same session cookie, and browsers reconnect by themselves.
+- The server only says that something changed. The browser then asks the API for it, so every permission check
+  stays in one place.
+- New tweets wait behind a button, so the page never moves while someone is reading.
+- Hidden tabs disconnect, because browsers allow only a few connections per site. They catch up when they return.
+
+**Notifications**
+
+- You are notified about new followers, likes and replies, never about your own actions.
 - Undoing the action takes its notification back, and there is at most one per action. Repeatedly liking and
   unliking cannot spam anyone.
 - Opening the page marks as read only what was on it. Anything that arrives meanwhile stays unread, and new
   items stay highlighted while you read them.
-- Follows and likes publish events that the notification code listens to, so neither knows notifications exist.
-- The badge checks for news every 30 seconds. For a counter, that is simpler and sturdier than an open
-  connection.
+- Follows, likes and replies publish events that the notification code listens to, so none of them knows that
+  notifications exist.
 
 ### Testing
 
 - **API**: unit tests cover validation, cursors and domain rules. Integration tests call every endpoint against a
-  real PostgreSQL. An end-to-end test registers, logs out and logs back in over real HTTP.
+  real PostgreSQL. Logging in and out, live updates and oversized uploads are tested over real HTTP.
 - **Web app**: tests use the app as a person would, by labels and roles, with only the network simulated.
 - **Browser**: the main flows run at phone, tablet and desktop sizes against the real Docker stack.
 
@@ -298,11 +324,15 @@ JavaScript count most emoji as two characters while PostgreSQL counts one, so th
 - **No limit on login attempts.** A public deployment would need one.
 - **No email verification or password reset**, since the app sends no email. Registration does reveal whether an
   email is already in use.
-- **The timeline does not update by itself.** New tweets appear when you return to it or reload.
+- **Live updates assume one instance of the API**, because open connections are kept in memory. Several instances
+  would need a shared channel, such as PostgreSQL's `LISTEN` and `NOTIFY`.
+- **Only the home timeline and notifications are live.** Replies appear on an open conversation when you return to
+  it or reload.
+- **Images have no description of their own.** Screen readers only hear who attached them. Animated images are not
+  supported.
 - **Search reads the whole users table.** That is fine for thousands of people; beyond that it needs a trigram
   index. It shows the best 20 matches.
 - **Usernames cannot be changed**, which keeps links and sessions simple.
-- **Replies, images and live updates** from the optional list are not built.
 
 ---
 
@@ -315,8 +345,12 @@ The app was built with **Claude Code** (Claude Opus 5.6).
 2. **Written conventions.** [CLAUDE.md](CLAUDE.md) records how code, tests and commits are done here. That kept
    the features consistent with each other.
 3. **One feature at a time**, each with its tests, checked before it was committed.
-4. **Checked in a real browser**, not only by unit tests. That found problems the faster tests had missed. A
-   timer in the search page could undo a click on another link. A tweet posted while the timeline was loading
-   did not show up. A blank email got one of two messages at random. Each has its own `fix` commit.
+4. **Checked in a real browser**, not only by unit tests. That found problems the faster tests had missed, and
+   each has its own `fix` commit:
+   - A timer in the search page could undo a click on another link.
+   - A tweet posted while the timeline was loading did not show up.
+   - A follow made while search results were loading disappeared from the screen.
+   - Pages visited before opened partway down instead of at the top.
+5. **Optional features last.** They were started only after the required ones had been checked against the brief.
 
 Commits written with the tool carry a `Co-Authored-By` line.
