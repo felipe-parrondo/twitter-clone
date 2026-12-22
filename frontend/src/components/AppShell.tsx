@@ -7,8 +7,7 @@ import { SuggestionsColumn } from '@/features/users/SuggestionsColumn'
 
 /**
  * Phone: top bar, content, bottom tabs. Tablet: a rail of icons beside the content.
- * Desktop: the rail grows labels, and
- * suggestions appear on the right.
+ * Desktop: the rail grows labels, and suggestions appear on the right.
  */
 export function AppShell() {
   const { username } = useAccount()
