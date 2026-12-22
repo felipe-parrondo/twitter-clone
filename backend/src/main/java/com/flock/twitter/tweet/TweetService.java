@@ -28,6 +28,12 @@ class TweetService {
     }
 
     @Transactional(readOnly = true)
+    CursorPage<TweetResponse> timeline(long viewerId, Cursor cursor) {
+        return CursorPage.of(
+                tweets.findTimeline(viewerId, cursor, CursorPage.FETCH_LIMIT), TweetResponse::position);
+    }
+
+    @Transactional(readOnly = true)
     CursorPage<TweetResponse> byAuthor(String username, Cursor cursor) {
         return CursorPage.of(
                 tweets.findByAuthor(userService.idOf(username), cursor, CursorPage.FETCH_LIMIT),

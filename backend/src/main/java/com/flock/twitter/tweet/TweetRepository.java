@@ -21,6 +21,13 @@ public interface TweetRepository extends JpaRepository<Tweet, Long> {
             order by t.createdAt desc, t.id desc
             """;
 
+    /** The viewer's own tweets and those of everyone they follow, assembled when read. */
+    @Query(SELECT_RESPONSE + """
+            where (author.id = :viewerId
+                or author.id in (select f.followeeId from Follow f where f.followerId = :viewerId))
+            """ + AFTER_CURSOR_NEWEST_FIRST)
+    List<TweetResponse> findTimeline(long viewerId, Cursor cursor, Limit limit);
+
     @Query(SELECT_RESPONSE + "where author.id = :authorId" + AFTER_CURSOR_NEWEST_FIRST)
     List<TweetResponse> findByAuthor(long authorId, Cursor cursor, Limit limit);
 }
