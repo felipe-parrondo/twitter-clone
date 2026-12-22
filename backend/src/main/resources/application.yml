@@ -1,5 +1,36 @@
 spring:
   application:
     name: twitter-clone-api
+  config:
+    # The repository's .env, whether the API starts from backend/ or from the root.
+    import: optional:file:../.env[.properties],optional:file:.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB:chirp}
+    username: ${POSTGRES_USER:chirp}
+    password: ${POSTGRES_PASSWORD:chirp-local-only}
   jpa:
     open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  session:
+    timeout: 14d
+    jdbc:
+      initialize-schema: never # Flyway owns these tables too
+
+server:
+  port: ${API_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+        secure: ${SESSION_COOKIE_SECURE:false}
+        max-age: 14d
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
