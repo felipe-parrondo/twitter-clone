@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: twitter-clone-api
+  jpa:
+    open-in-view: false
