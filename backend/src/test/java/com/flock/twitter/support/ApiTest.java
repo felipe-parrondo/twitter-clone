@@ -2,6 +2,7 @@ package com.flock.twitter.support;
 
 import com.flock.twitter.auth.AuthenticatedUser;
 import com.flock.twitter.user.User;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -13,7 +14,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 
 /**
@@ -56,7 +56,13 @@ public abstract class ApiTest {
         return mvc.get().uri(path, uriVariables).with(user(new AuthenticatedUser(sender))).exchange();
     }
 
+    /**
+     * Repeats the CSRF cookie in a header, as the web app does. Spring's own csrf() helper would replace the
+     * cookie handling of the shared application, for every test that runs after it.
+     */
     private MockMvcTester.MockMvcRequestBuilder request(HttpMethod method, String path, String json) {
-        return mvc.method(method).uri(path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(json);
+        return mvc.method(method).uri(path)
+                .cookie(new Cookie("XSRF-TOKEN", "test-token")).header("X-XSRF-TOKEN", "test-token")
+                .contentType(MediaType.APPLICATION_JSON).content(json);
     }
 }
