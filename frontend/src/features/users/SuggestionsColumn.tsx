@@ -23,7 +23,7 @@ export function SuggestionsColumn() {
         {data
           .filter((user) => chosen.includes(user.username))
           .map((user) => (
-            <UserRow key={user.username} user={user} />
+            <UserRow key={user.username} user={user} compact />
           ))}
         <Link to="/search" className="block p-4 font-semibold text-accent hover:bg-canvas">
           Find more people

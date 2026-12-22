@@ -19,6 +19,7 @@ export function LoginPage() {
 
   return (
     <AuthLayout
+      pageName="Log in"
       title="Log in to see what people are saying"
       footer={
         <>

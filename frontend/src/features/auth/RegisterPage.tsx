@@ -30,6 +30,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
+      pageName="Create account"
       title="Create your account"
       footer={
         <>
