@@ -41,8 +41,8 @@ The app uses ports **5173** and **5432**, plus **8080** in option B. To change t
 ### Get the code
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
-cd REPO
+git clone https://github.com/felipe-parrondo/twitter-clone.git
+cd twitter-clone
 cp .env.example .env
 ```
 
