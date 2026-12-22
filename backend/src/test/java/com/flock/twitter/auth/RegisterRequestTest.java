@@ -34,6 +34,14 @@ class RegisterRequestTest {
 
     @ParameterizedTest
     @NullSource
+    @ValueSource(strings = {"", " "})
+    void givesOneMessageForABlankEmail(String email) {
+        assertThat(VALIDATOR.validate(new RegisterRequest(email, "ada", "Ada", "correct horse")))
+                .singleElement().extracting(ConstraintViolation::getMessage).isEqualTo("Enter your email");
+    }
+
+    @ParameterizedTest
+    @NullSource
     @ValueSource(strings = {"", "ab", "sixteen_letters_", "has space", "dash-ed", "ünicode"})
     void rejectsBadUsernames(String username) {
         assertThat(invalidFields(new RegisterRequest("ada@example.com", username, "Ada", "correct horse")))

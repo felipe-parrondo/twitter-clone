@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 
 public record RegisterRequest(
         @NotBlank(message = "Enter your email")
-        @Email(regexp = ".+@.+\\..+", message = "Enter a valid email")
+        @Email(regexp = "|.+@.+\\..+", message = "Enter a valid email") // blank is @NotBlank's to report
         @Size(max = 254, message = "Use {max} characters or fewer")
         String email,
 
