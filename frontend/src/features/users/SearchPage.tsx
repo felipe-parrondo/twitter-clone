@@ -7,21 +7,20 @@ import { useUserSearch } from '@/features/users/users'
 
 const typingPause = 250
 
-/** The address holds the search, so results survive a reload and the back button. */
+/**
+ * The address holds the search, so results survive a reload and the back button. It changes as part
+ * of typing, never on a timer, which could undo a link clicked in the meantime. Only requests wait.
+ */
 export function SearchPage() {
   const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
-  const [text, setText] = useState(query)
+  const [text, setText] = useState(params.get('q') ?? '')
+  const query = useSettled(text.trim(), typingPause)
   const results = useUserSearch(query)
 
-  useEffect(() => {
-    if (text.trim() === query) return
-    const timer = setTimeout(
-      () => setParams(text.trim() ? { q: text.trim() } : {}, { replace: true }),
-      typingPause,
-    )
-    return () => clearTimeout(timer)
-  }, [text, query, setParams])
+  function search(value: string) {
+    setText(value)
+    setParams(value.trim() ? { q: value.trim() } : {}, { replace: true })
+  }
 
   return (
     <>
@@ -34,7 +33,7 @@ export function SearchPage() {
           autoCapitalize="none"
           spellCheck={false}
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => search(e.target.value)}
           className="min-h-11 w-full rounded-full border border-line bg-canvas px-5 text-base placeholder:text-muted"
         />
       </div>
@@ -50,4 +49,16 @@ export function SearchPage() {
       )}
     </>
   )
+}
+
+/** The latest value that has stayed the same for a while. */
+function useSettled<T>(value: T, delay: number) {
+  const [settled, setSettled] = useState(value)
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), delay)
+    return () => clearTimeout(timer)
+  }, [value, delay])
+
+  return settled
 }
