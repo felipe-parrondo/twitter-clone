@@ -30,7 +30,7 @@ test('follow someone, read and like their tweet, and let them know', async ({
     'the like was saved',
   ).toBeVisible()
 
-  await gracePage.reload()
+  // Without reloading: Grace's page hears about it by itself.
   await gracePage.getByRole('link', { name: 'Notifications, 2 new' }).click()
   await expect(gracePage.getByText('Ada liked your tweet')).toBeVisible()
   await expect(gracePage.getByText('Ada followed you')).toBeVisible()
@@ -57,6 +57,7 @@ test('no page scrolls sideways', async ({ page }) => {
   const person = newPerson('Wide')
   await register(page, person)
   await tweet(page, 'w'.repeat(280))
+  const thread = await page.getByRole('link', { name: /^Open tweet/ }).getAttribute('href')
 
   for (const path of [
     '/',
@@ -64,6 +65,7 @@ test('no page scrolls sideways', async ({ page }) => {
     '/notifications',
     `/u/${person.username}`,
     '/settings/profile',
+    thread!,
   ]) {
     await page.goto(path)
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
