@@ -2,6 +2,7 @@ package com.flock.twitter.notification;
 
 import com.flock.twitter.common.Cursor;
 import com.flock.twitter.common.CursorPage;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -9,9 +10,11 @@ import org.springframework.transaction.annotation.Transactional;
 class NotificationService {
 
     private final NotificationRepository notifications;
+    private final ApplicationEventPublisher events;
 
-    NotificationService(NotificationRepository notifications) {
+    NotificationService(NotificationRepository notifications, ApplicationEventPublisher events) {
         this.notifications = notifications;
+        this.events = events;
     }
 
     @Transactional(readOnly = true)
@@ -31,12 +34,14 @@ class NotificationService {
     void add(long recipientId, long actorId, Notification.Type type, Long tweetId) {
         if (recipientId != actorId) {
             notifications.insertIfAbsent(recipientId, actorId, type.name(), tweetId);
+            events.publishEvent(new NotificationsChanged(recipientId));
         }
     }
 
     @Transactional
     void remove(long recipientId, long actorId, Notification.Type type, Long tweetId) {
         notifications.delete(recipientId, actorId, type.name(), tweetId);
+        events.publishEvent(new NotificationsChanged(recipientId));
     }
 
     @Transactional

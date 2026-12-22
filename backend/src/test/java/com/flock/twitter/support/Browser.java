@@ -11,6 +11,7 @@ import java.net.http.HttpResponse;
 import java.net.http.HttpResponse.BodyHandler;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -51,6 +52,14 @@ public class Browser {
     public void logIn(String email, String password) throws IOException, InterruptedException {
         assertThat(post("/api/auth/login", """
                 {"email": "%s", "password": "%s"}""".formatted(email, password)).statusCode()).isEqualTo(200);
+    }
+
+    /** Starts listening for live updates, as the web app does while it is on screen. */
+    public EventStream events() throws IOException, InterruptedException {
+        HttpResponse<Stream<String>> response = get("/api/events", BodyHandlers.ofLines());
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.headers().firstValue("Content-Type")).hasValue("text/event-stream");
+        return new EventStream(response.body());
     }
 
     public Optional<HttpCookie> cookie(String name) {

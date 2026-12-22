@@ -42,7 +42,9 @@ class TweetService {
             tweets.save(tweet);
             images.insert(tweet.getId(), image.data());
         }
-        if (parent != null) {
+        if (parent == null) {
+            events.publishEvent(new TweetPosted(tweet.getId(), authorId));
+        } else {
             events.publishEvent(new TweetReplied(tweet.getId(), authorId, parent.getAuthor().getId()));
         }
         return TweetResponse.ofNew(tweet);

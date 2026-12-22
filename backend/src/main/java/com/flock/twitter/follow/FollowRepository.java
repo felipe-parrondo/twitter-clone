@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.Repository;
 
+import java.util.Collection;
 import java.util.List;
 
 interface FollowRepository extends Repository<Follow, Follow.Key> {
@@ -35,6 +36,9 @@ interface FollowRepository extends Repository<Follow, Follow.Key> {
     @Modifying
     @Query("delete from Follow where followerId = :followerId and followeeId = :followeeId")
     int delete(long followerId, long followeeId);
+
+    @Query("select f.followerId from Follow f where f.followeeId = :userId and f.followerId in :candidateIds")
+    List<Long> findFollowerIdsAmong(long userId, Collection<Long> candidateIds);
 
     @Query(SELECT_ROW + "join User u on u.id = f.followerId where f.followeeId = :userId" + AFTER_CURSOR_NEWEST_FIRST)
     List<FollowRow> findFollowers(long userId, long viewerId, Cursor cursor, Limit limit);

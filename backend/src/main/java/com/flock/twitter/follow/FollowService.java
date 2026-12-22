@@ -10,9 +10,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Collection;
+import java.util.List;
+
 /** Following and unfollowing can be repeated safely: the second time changes nothing. */
 @Service
-class FollowService {
+public class FollowService {
 
     private final FollowRepository follows;
     private final UserService users;
@@ -41,6 +44,12 @@ class FollowService {
         if (follows.delete(followerId, followeeId) == 1) {
             events.publishEvent(new UserUnfollowed(followerId, followeeId));
         }
+    }
+
+    /** Which of the candidates follow someone. */
+    @Transactional(readOnly = true)
+    public List<Long> followersAmong(Collection<Long> candidateIds, long userId) {
+        return follows.findFollowerIdsAmong(userId, candidateIds);
     }
 
     @Transactional(readOnly = true)
